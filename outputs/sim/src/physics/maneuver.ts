@@ -112,8 +112,8 @@ export function planManeuver(
         bs.v[2] + dvVecKms[2],
       ];
 
-      const nominalPost = twoBody(bs.r, bs.v, dtTca - lead);
-      const post = twoBody(bs.r, vsKms, dtTca - lead);
+      const nominalPost = twoBody(bs.r, bs.v, lead);
+      const post = twoBody(bs.r, vsKms, lead);
       const dTc = stateAt(debB, tcaEpoch);
       if (!dTc) continue;
 
@@ -230,13 +230,14 @@ export function sampleAvoidanceTrajectory(
 
   // Pre-calculate physical deflection at TCA to determine calibrated, constant visual gain G_vis
   const dtTcaSec = dtTcaMs / 1000;
-  const defAtTca = stateAt(satBody, tcaMs);
-  const defRtca = defAtTca ? defAtTca.r : burnPlan.r0;
+  const unburnedAtBurn = stateAt(satBody, burnMs);
+  const v0Unburned = unburnedAtBurn ? unburnedAtBurn.v : burnPlan.v0;
+  const nomAtTca = twoBody(burnPlan.r0, v0Unburned, dtTcaSec).r;
   const physRtca = twoBody(burnPlan.r0, burnPlan.v0, dtTcaSec).r;
   const deltaTcaKm = Math.hypot(
-    physRtca[0] - defRtca[0],
-    physRtca[1] - defRtca[1],
-    physRtca[2] - defRtca[2]
+    physRtca[0] - nomAtTca[0],
+    physRtca[1] - nomAtTca[1],
+    physRtca[2] - nomAtTca[2]
   );
 
   let gVis = visualScale;
@@ -255,22 +256,34 @@ export function sampleAvoidanceTrajectory(
     }
 
     const dtSec = (t - burnMs) / 1000;
-    const physState = twoBody(burnPlan.r0, burnPlan.v0, dtSec);
-    const physR = physState.r;
+    // Subtract unburned Two-Body baseline from burned Two-Body trajectory so SGP4-vs-TwoBody drift is 0
+    const nomR = twoBody(burnPlan.r0, v0Unburned, dtSec).r;
+    const physR = twoBody(burnPlan.r0, burnPlan.v0, dtSec).r;
 
-    const deltaX = physR[0] - defR[0];
-    const deltaY = physR[1] - defR[1];
-    const deltaZ = physR[2] - defR[2];
+    const deltaX = physR[0] - nomR[0];
+    const deltaY = physR[1] - nomR[1];
+    const deltaZ = physR[2] - nomR[2];
 
     const u = Math.min(1.0, Math.max(0.0, (t - burnMs) / dtTcaMs));
     // Smooth C1 Hermite envelope s(u) = 3u^2 - 2u^3 guaranteeing zero-gap branching at burn
     const s = u * u * (3.0 - 2.0 * u);
 
-    const avoidR: [number, number, number] = [
-      defR[0] + deltaX * gVis * s,
-      defR[1] + deltaY * gVis * s,
-      defR[2] + deltaZ * gVis * s,
-    ];
+    let ax = defR[0] + deltaX * gVis * s;
+    let ay = defR[1] + deltaY * gVis * s;
+    let az = defR[2] + deltaZ * gVis * s;
+
+    // Hard orbital altitude guard: avoidance path must never dip inside Earth (R_EARTH + 220 km = 6591 km)
+    const defNorm = Math.hypot(defR[0], defR[1], defR[2]) || 6800;
+    const minSafeR = Math.max(6591, defNorm - 50);
+    const avoidNorm = Math.hypot(ax, ay, az);
+    if (avoidNorm > 1e-3 && avoidNorm < minSafeR) {
+      const push = minSafeR / avoidNorm;
+      ax *= push;
+      ay *= push;
+      az *= push;
+    }
+
+    const avoidR: [number, number, number] = [ax, ay, az];
 
     return { defR, avoidR };
   };

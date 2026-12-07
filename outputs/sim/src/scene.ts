@@ -1384,11 +1384,21 @@ export class SceneView {
 
     if (this.thrustArrow) {
       const activeSatIdx = selected?.sat ?? 0;
-      if (this.sats[activeSatIdx]) {
-        this.thrustArrow.position.copy(this.sats[activeSatIdx].group.position);
+      const targetSat = this.sats[activeSatIdx];
+      if (
+        targetSat &&
+        targetSat.group.visible &&
+        targetSat.lifecycle !== 'DESTROYED' &&
+        targetSat.lifecycle !== 'REMOVED' &&
+        avoidanceVisible
+      ) {
+        this.thrustArrow.visible = true;
+        this.thrustArrow.position.copy(targetSat.group.position);
         const camDist = this.camera.position.distanceTo(this.thrustArrow.position);
         const scale = THREE.MathUtils.clamp(camDist * 0.12, 0.18, 1.35);
         this.thrustArrow.setLength(2.4 * scale, 0.7 * scale, 0.4 * scale);
+      } else {
+        this.thrustArrow.visible = false;
       }
     }
 
@@ -1583,6 +1593,15 @@ export class SceneView {
           }
           if (this.avoidLine) {
             this.avoidLine.visible = false;
+          }
+          if (this.thrustArrow) {
+            this.thrustArrow.visible = false;
+          }
+          if (this.linkLine) {
+            this.linkLine.visible = false;
+          }
+          if (this.debrisOrbitLine) {
+            this.debrisOrbitLine.visible = false;
           }
 
           col.onComplete?.();
@@ -2040,6 +2059,9 @@ export class SceneView {
     if (this.linkLine && this.linkLine.visible) {
       this.linkLine.visible = false;
     }
+    if (this.debrisOrbitLine && this.debrisOrbitLine.visible) {
+      this.debrisOrbitLine.visible = false;
+    }
   }
 
   public purgeSatellite(index: number): void {
@@ -2053,6 +2075,10 @@ export class SceneView {
     if (s.beacon) s.beacon.visible = false;
     if (s.label) s.label.visible = false;
     if (this.koGroup) this.koGroup.visible = false;
+    if (this.thrustArrow) this.thrustArrow.visible = false;
+    if (this.avoidLine) this.avoidLine.visible = false;
+    if (this.crashLine) this.crashLine.visible = false;
+    if (this.linkLine) this.linkLine.visible = false;
   }
 
   public firePlume(satIndex = 0): void {

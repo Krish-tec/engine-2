@@ -596,8 +596,10 @@ function ensureScenarios(): void {
     const deb = S.debris[candidate.debIndex];
     if (!deb || deb.lifecycle === 'DESTROYED' || deb.lifecycle === 'REMOVED') continue;
 
-    // Ensure encounter crosses into the < 5 km keep-out corridor for high-impact educational demonstration
-    if (ev.miss > 2.0 && !(deb as any)._derived) {
+    // Realistic LEO conjunction density: only up to 2 satellites (SAT-01 & SAT-04) get a derived <5km threat
+    // so the remaining satellites stay genuinely PROTECTED/SAFE unless a natural TLE approach is <5km.
+    const shouldDeriveThreat = i === 0 || i === 3;
+    if (shouldDeriveThreat && ev.miss > 2.0 && !(deb as any)._derived) {
       const d = deriveEncounter(S.sats[i], deb, S.t0, 0.42, 0.08, i);
       if (d) {
         d.derived = true;
@@ -1186,7 +1188,9 @@ function loop(now: number): void {
     satLifecycle: S.sats[S.primary]?.lifecycle,
   });
 
-  const threatIdx = sc ? sc.debIndex : -1;
+  const hasActiveThreat =
+    Boolean(sc && sc.ev && sc.ev.miss < 5.0) || S.demoChoreography.active || isEncounterAlert;
+  const threatIdx = sc && hasActiveThreat ? sc.debIndex : -1;
   const focusedDebIdx =
     S.sel.kind === 'deb'
       ? S.sel.index
@@ -1201,8 +1205,8 @@ function loop(now: number): void {
     debris: debPos,
     ts: S.simMs,
     gmstAngle: gmst(S.simMs),
-    threatIdx: threatIdx < S.debN ? threatIdx : -1,
-    threatPos: sc ? stateAt(S.debris[sc.debIndex], S.simMs)?.r || null : null,
+    threatIdx: threatIdx >= 0 && threatIdx < S.debN ? threatIdx : -1,
+    threatPos: threatIdx >= 0 && sc ? stateAt(S.debris[sc.debIndex], S.simMs)?.r || null : null,
     selected: {
       sat: S.sel.kind === 'sat' ? S.sel.index : S.primary,
       kind: S.sel.kind,
