@@ -88,6 +88,27 @@ const ui = new UI({
   },
 });
 
+function getDangerSatSet(): Set<number> {
+  const set = new Set<number>();
+  for (const sc of S.scenarios) {
+    const sat = S.sats[sc.satIndex];
+    const deb = S.debris[sc.debIndex];
+    if (
+      sat &&
+      deb &&
+      sat.lifecycle !== 'DESTROYED' &&
+      sat.lifecycle !== 'REMOVED' &&
+      deb.lifecycle !== 'DESTROYED' &&
+      deb.lifecycle !== 'REMOVED' &&
+      sc.ev &&
+      sc.ev.miss < 5.0
+    ) {
+      set.add(sc.satIndex);
+    }
+  }
+  return set;
+}
+
 function removeDestroyedSatellite(kind: 'sat' | 'deb', index: number): void {
   if (kind === 'sat' && S.sats[index]) {
     const s = S.sats[index];
@@ -100,14 +121,14 @@ function removeDestroyedSatellite(kind: 'sat' | 'deb', index: number): void {
         S.primary = nextIdx;
       }
     }
-    ui.setCatalog(S.sats.slice(0, S.satN), S.debris.slice(0, S.debN), S.risks);
+    ui.setCatalog(S.sats.slice(0, S.satN), S.debris.slice(0, S.debN), S.risks, getDangerSatSet());
     ui.setCounts(S.satN, S.debN);
   } else if (kind === 'deb' && S.debris[index]) {
     const d = S.debris[index];
     d.lifecycle = 'REMOVED';
     view.purgeDebris(index);
     ui.toast(`REMOVED ${d.name} FROM ROSTER`);
-    ui.setCatalog(S.sats.slice(0, S.satN), S.debris.slice(0, S.debN), S.risks);
+    ui.setCatalog(S.sats.slice(0, S.satN), S.debris.slice(0, S.debN), S.risks, getDangerSatSet());
     ui.setCounts(S.satN, S.debN);
   }
 }
@@ -209,8 +230,8 @@ const S: SimState = {
   simMs: now0(),
   rate: 20, // Default to 20x for ideal visual pace
   paused: false,
-  satN: 5,
-  debN: 200,
+  satN: 10,
+  debN: 20,
   fuel: Array(15).fill(cfg.simulation.defaultFuelMs || 25),
   burns: Array(15).fill(null),
   sel: { kind: 'sat', index: 0 },
@@ -360,28 +381,49 @@ function triggerDodgeNow(): void {
 }
 
 function triggerTestCrash(): void {
-  // 1. Pick the currently inspected protected satellite
-  let satIndex = S.primary;
-  if (S.sel.kind === 'deb' || S.sel.index >= S.satN) {
-    satIndex = S.sats.findIndex((s, i) => i < S.satN && s.lifecycle !== 'REMOVED' && s.lifecycle !== 'DESTROYED');
-    if (satIndex === -1) satIndex = 0;
-    S.primary = satIndex;
+  // 1. Select an EXISTING conjunction danger scenario (preferring current primary if in danger)
+  const isDangerScenario = (sc: any) => {
+    const sat = S.sats[sc.satIndex];
+    const deb = S.debris[sc.debIndex];
+    return (
+      sat &&
+      deb &&
+      sat.lifecycle !== 'DESTROYED' &&
+      sat.lifecycle !== 'REMOVED' &&
+      deb.lifecycle !== 'DESTROYED' &&
+      deb.lifecycle !== 'REMOVED' &&
+      sc.ev &&
+      sc.ev.miss < 5.0
+    );
+  };
+
+  let sc = S.scenarios.find(s => s.satIndex === S.primary && isDangerScenario(s));
+  if (!sc) {
+    sc = S.scenarios.find(isDangerScenario);
+  }
+  if (!sc) {
+    // Fallback to any active scenario if none are currently < 5 km
+    sc = S.scenarios.find(s => {
+      const sat = S.sats[s.satIndex];
+      const deb = S.debris[s.debIndex];
+      return sat && deb && sat.lifecycle === 'ACTIVE' && deb.lifecycle === 'ACTIVE';
+    });
+  }
+  if (!sc) {
+    ui.toast('No active conjunction pair available for crash simulation');
+    return;
   }
 
+  const satIndex = sc.satIndex;
+  const debIndex = sc.debIndex;
   const sat = S.sats[satIndex];
-  if (!sat || sat.lifecycle === 'REMOVED' || sat.lifecycle === 'DESTROYED') {
-    const firstSat = S.sats.findIndex((s, i) => i < S.satN && s.lifecycle !== 'REMOVED' && s.lifecycle !== 'DESTROYED');
-    if (firstSat !== -1) {
-      satIndex = firstSat;
-      S.primary = satIndex;
-    } else return;
-  }
+  const deb = S.debris[debIndex];
 
-  // Force active selection to this satellite so camera and UI follow it
+  S.primary = satIndex;
   S.sel = { kind: 'sat', index: satIndex };
   ui.setSelection(S.sel);
 
-  // 2. Temporarily override Auto-Avoidance AI to OFF
+  // 2. Disable Auto-Avoidance AI so the existing threat is NOT dodged
   const showcaseRate = 20;
   S.demoChoreography = {
     active: true,
@@ -398,42 +440,20 @@ function triggerTestCrash(): void {
   S.paused = false;
   ui.setPaused(false);
 
-  // 3. Stage direct zero-miss intercept (impact in 1.8s wall-clock at 20x)
-  // At 20x, 1.8s wall-clock = 36,000 ms sim time
-  const tcaMs = S.simMs + 1800 * showcaseRate;
-  let debIndex = -1;
-  let minDist = Infinity;
-  const satState = stateAt(sat, S.simMs);
-  if (satState) {
-    for (let i = 0; i < S.debN; i++) {
-      const deb = S.debris[i];
-      if (deb.lifecycle === 'REMOVED' || deb.lifecycle === 'DESTROYED') continue;
-      const debState = stateAt(deb, S.simMs);
-      if (!debState) continue;
-      const dist = Math.hypot(
-        satState.r[0] - debState.r[0],
-        satState.r[1] - debState.r[1],
-        satState.r[2] - debState.r[2]
-      );
-      if (dist < minDist) {
-        minDist = dist;
-        debIndex = i;
-      }
-    }
-  }
-  if (debIndex === -1) debIndex = 0;
-  const deb = S.debris[debIndex];
-
+  // 3. Let the existing danger pair converge smoothly over ~5.0s wall-clock at 20x
+  const tcaMs = S.simMs + 5000 * showcaseRate;
   const leadHours = Math.max(1e-4, (tcaMs - S.simMs) / 3600000);
   const directEv = deriveEncounter(sat, deb, S.simMs, leadHours, 0.00, satIndex);
   if (!directEv) return;
 
   S.ev = directEv;
+  sc.ev = directEv;
+  sc.derived = true;
   S.activeEncounter = {
     satIndex,
     debIndex,
     phase: 'ALERT',
-    tBurnMs: 0, // No burn
+    tBurnMs: 0, // Avoidance disabled — no burn!
     tcaMs: directEv.tca,
     tClearMs: directEv.tca + 4000,
     plan: null,
@@ -441,31 +461,24 @@ function triggerTestCrash(): void {
     postMissKm: 0.00,
   };
 
-  const sc = scenarioFor(satIndex);
-  if (sc) {
-    sc.ev = directEv;
-    sc.derived = true;
-    sc.debIndex = debIndex;
-  }
-
   S.t0 = S.simMs;
   S.burns[satIndex] = null;
   S.collisionTriggered = false;
   S.encounterState = 'approaching';
 
-  // 4. Smoothly frame camera on converging pair at optimal inspection distance
+  // 4. Smoothly glide camera to frame BOTH satellite and its real threat debris
   const satSt = stateAt(sat, S.simMs);
   const debSt = stateAt(deb, S.simMs);
   if (satSt && debSt) {
     const satPos = scenePos(satSt.r);
     const debPos = scenePos(debSt.r);
     const midPos = new THREE.Vector3().addVectors(satPos, debPos).multiplyScalar(0.5);
-    rig.focusOnObject(midPos, `${sat.name} vs ${deb.name}`, 'sat', satIndex, 5.2, midPos.clone().normalize());
+    rig.focusOnObject(midPos, `${sat.name} vs ${deb.name}`, 'sat', satIndex, 5.8, midPos.clone().normalize());
     S.follow = true;
   }
 
-  ui.setLivePill('☠️ CRASH DEMO ACTIVE · Impact in 1.8s', 'alert');
-  ui.toast('SIMULATE CRASH · Direct kinetic collision demo initiated');
+  ui.setLivePill('☠️ AVOIDANCE DISABLED · Impact in 5.0s', 'alert');
+  ui.toast('SIMULATE CRASH · Avoidance AI disabled on active threat');
 }
 
 function init(): void {
@@ -493,11 +506,28 @@ function init(): void {
   refreshLive();
 }
 
+function computeRealisticDebrisSizeM(norad: number, idx: number): number {
+  // Deterministic power-law distribution matching cataloged LEO debris (>10 cm):
+  // ~65% fragments (0.12 - 0.55 m), ~25% components (0.60 - 1.45 m), ~10% large defunct bodies (1.60 - 3.40 m)
+  const h = ((norad * 2654435761 + idx * 1013904223) >>> 0) / 4294967296;
+  if (h < 0.65) {
+    return +(0.12 + (h / 0.65) * 0.43).toFixed(2);
+  }
+  if (h < 0.90) {
+    return +(0.60 + ((h - 0.65) / 0.25) * 0.85).toFixed(2);
+  }
+  return +(1.60 + ((h - 0.90) / 0.10) * 1.80).toFixed(2);
+}
+
 function buildCatalog(earthEntries: TLEEntry[], debrisEntries: TLEEntry[], live: boolean): void {
   S.sats = earthEntries.slice(0, 15).map(e => makeBody(e, 'sat'));
-  S.debris = debrisEntries.map(e => makeBody(e, 'deb'));
-  S.satN = Math.min(Math.max(S.satN, 5), S.sats.length);
-  S.debN = Math.min(Math.max(S.debN, 50), S.debris.length);
+  S.debris = debrisEntries.map((e, idx) => {
+    const body = makeBody(e, 'deb');
+    body.sizeM = computeRealisticDebrisSizeM(body.norad, idx);
+    return body;
+  });
+  S.satN = Math.min(Math.max(S.satN, 1), S.sats.length);
+  S.debN = Math.min(Math.max(S.debN, 10), S.debris.length);
   S.fuel = Array(S.sats.length).fill(cfg.simulation.defaultFuelMs || 25);
   S.burns = Array(S.sats.length).fill(null);
   S.approaches = [];
@@ -610,7 +640,7 @@ function ensureScenarios(): void {
     S.prev = performance.now();
   }
 
-  ui.setCatalog(S.sats.slice(0, S.satN), S.debris.slice(0, S.debN), S.risks);
+  ui.setCatalog(S.sats.slice(0, S.satN), S.debris.slice(0, S.debN), S.risks, getDangerSatSet());
   ui.setCounts(S.satN, S.debN);
   view.setCounts(S.satN, S.debN);
   ui.setSelection(S.sel);
@@ -659,7 +689,7 @@ function changeCount(what: string, dir: number): void {
       ui.setLoading(false);
     }, 40);
   } else {
-    const n = Math.min(S.debris.length, Math.max(50, S.debN + dir * 25));
+    const n = Math.min(S.debris.length, Math.max(10, S.debN + dir * 5));
     if (n === S.debN) return;
     S.debN = n;
     ui.setCounts(S.satN, S.debN);
@@ -947,12 +977,13 @@ function loop(now: number): void {
     return;
   }
 
-  // Adaptive FPS: 30 FPS in Eco mode (~33ms), 60 FPS in normal mode (~16ms)
-  const targetInterval = S.ecoMode ? 32.5 : 16.0;
-  const elapsed = now - lastFrameTime;
-  if (elapsed < targetInterval) {
-    requestAnimationFrame(loop);
-    return;
+  // Only throttle in Eco mode (~30 FPS); run at native display refresh (60-120 FPS) otherwise for smooth motion
+  if (S.ecoMode) {
+    const elapsed = now - lastFrameTime;
+    if (elapsed < 32.5) {
+      requestAnimationFrame(loop);
+      return;
+    }
   }
   lastFrameTime = now;
 
@@ -1094,13 +1125,15 @@ function loop(now: number): void {
 
       const tcaSecDirect = (S.ev.t - S.simMs) / 1000;
       const isCrashDemo = S.demoChoreography.active && S.demoChoreography.type === 'crash';
-      const atTcaCrash = isCrashDemo && (tcaSecDirect <= 0.4 || liveDist <= 2.5);
+      const crashElapsedSim = isCrashDemo ? S.simMs - S.demoChoreography.startSimMs : 0;
+      const crashReady = !isCrashDemo || crashElapsedSim >= 3500 * Math.max(1, S.rate);
+      const atTcaCrash = isCrashDemo && tcaSecDirect <= 0.8;
       const atTcaDirect = Math.abs(tcaSecDirect) <= 1.0 && (sc.ev?.miss || 1.0) <= 1.5;
 
       const burn = S.burns[sc.satIndex];
       const isDodgeActive = S.autoDodgeEnabled || (burn && burn.fired);
 
-      if ((colliding || atTcaDirect || atTcaCrash || liveDist <= 1.5) && !isDodgeActive && !S.collisionTriggered) {
+      if (crashReady && (colliding || atTcaDirect || atTcaCrash || liveDist <= 1.5) && !isDodgeActive && !S.collisionTriggered) {
         S.collisionTriggered = true;
         satObj.lifecycle = 'DESTROYED';
         debObj.lifecycle = 'DESTROYED';
@@ -1112,7 +1145,7 @@ function loop(now: number): void {
 
         view.purgeSatellite(sc.satIndex);
         view.purgeDebris(sc.debIndex);
-        ui.setCatalog(S.sats.slice(0, S.satN), S.debris.slice(0, S.debN), S.risks);
+        ui.setCatalog(S.sats.slice(0, S.satN), S.debris.slice(0, S.debN), S.risks, getDangerSatSet());
         ui.setCounts(S.satN, S.debN);
 
         view.triggerCollisionEffect(impactPosKm, sc.satIndex, sc.debIndex, () => {
@@ -1154,6 +1187,15 @@ function loop(now: number): void {
   });
 
   const threatIdx = sc ? sc.debIndex : -1;
+  const focusedDebIdx =
+    S.sel.kind === 'deb'
+      ? S.sel.index
+      : (isInspectingSat || S.demoChoreography.active || isEncounterAlert) && threatIdx >= 0
+        ? threatIdx
+        : -1;
+  const focusedDebBody = focusedDebIdx >= 0 ? S.debris[focusedDebIdx] || null : null;
+  view.setFocusedDebrisOrbit(focusedDebIdx, focusedDebBody, stateAt, S.simMs);
+
   view.update({
     sats: satStates,
     debris: debPos,
@@ -1161,7 +1203,11 @@ function loop(now: number): void {
     gmstAngle: gmst(S.simMs),
     threatIdx: threatIdx < S.debN ? threatIdx : -1,
     threatPos: sc ? stateAt(S.debris[sc.debIndex], S.simMs)?.r || null : null,
-    selected: { sat: S.sel.kind === 'sat' ? S.sel.index : S.primary },
+    selected: {
+      sat: S.sel.kind === 'sat' ? S.sel.index : S.primary,
+      kind: S.sel.kind,
+      index: S.sel.index,
+    },
     debrisUpdated,
     dtReal,
     satVelocities: satVel,
@@ -1172,6 +1218,52 @@ function loop(now: number): void {
     satTangents: _satTangents,
     debrisTangents: _debTangents,
   });
+
+  // Update floating 2D hover info windows over focused satellite and debris
+  const isInspectingAny = rig.mode === 'OBJECT_CENTRIC' || S.demoChoreography.active || S.follow;
+  const satIdx = S.sel.kind === 'sat' ? S.sel.index : S.primary;
+  const satBody = S.sats[satIdx];
+  const satStCur = satStates[satIdx];
+  let satHover: { visible: boolean; x: number; y: number; id: string; speed: string } | null = null;
+  if (isInspectingAny && satBody && satBody.lifecycle !== 'DESTROYED' && satBody.lifecycle !== 'REMOVED' && satStCur) {
+    const sScene = satStCur.rScene
+      ? new THREE.Vector3(satStCur.rScene[0], satStCur.rScene[1], satStCur.rScene[2])
+      : scenePos(satStCur.r);
+    const proj = view.projectWorldToStage(sScene);
+    const spd = satVel[satIdx] ? Math.hypot(satVel[satIdx]![0], satVel[satIdx]![1], satVel[satIdx]![2]) : 0;
+    if (proj.visible) {
+      satHover = {
+        visible: true,
+        x: proj.x,
+        y: proj.y,
+        id: `${satBody.name} · #${satBody.norad}`,
+        speed: `${spd.toFixed(2)} km/s`,
+      };
+    }
+  }
+
+  let debHover: { visible: boolean; x: number; y: number; id: string; speed: string; size: string } | null = null;
+  if (isInspectingAny && focusedDebBody && focusedDebBody.lifecycle !== 'DESTROYED' && focusedDebBody.lifecycle !== 'REMOVED') {
+    const dPosKm = debPos[focusedDebIdx] || stateAt(focusedDebBody, S.simMs)?.r;
+    const dVelKm = debVel[focusedDebIdx] || stateAt(focusedDebBody, S.simMs)?.v;
+    if (dPosKm) {
+      const proj = view.projectWorldToStage(scenePos(dPosKm));
+      const spd = dVelKm ? Math.hypot(dVelKm[0], dVelKm[1], dVelKm[2]) : 0;
+      const sz = focusedDebBody.sizeM ?? 0.45;
+      const sizeStr = sz < 1.0 ? `${Math.round(sz * 100)} cm` : `${sz.toFixed(2)} m`;
+      if (proj.visible) {
+        debHover = {
+          visible: true,
+          x: proj.x,
+          y: proj.y,
+          id: `${focusedDebBody.name} · #${focusedDebBody.norad}`,
+          speed: `${spd.toFixed(2)} km/s`,
+          size: sizeStr,
+        };
+      }
+    }
+  }
+  ui.updateHoverCards(satHover, debHover);
 
   view.updateThrusterPlumes(dtReal, rig.currentDistance || 24);
 

@@ -717,8 +717,8 @@ export class OrbitRig {
       }
       this.isMoving = true;
     } else {
-      // User damping & spring dynamics
-      const k = 1 - Math.exp(-clampedDt * 10);
+      // Smooth user damping & spring dynamics
+      const k = 1 - Math.exp(-clampedDt * 8.5);
       const dR = Math.abs(this.goalRadius - this.radius);
       const dTh = Math.abs(this.goalTheta - this.theta);
       const dPh = Math.abs(this.goalPhi - this.phi);

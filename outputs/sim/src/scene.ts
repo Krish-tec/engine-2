@@ -612,6 +612,8 @@ export class SceneView {
   private ghost: THREE.Line | null = null;
   private crashLine: THREE.Line | null = null;
   private avoidLine: THREE.Line | null = null;
+  private debrisOrbitLine: THREE.Line | null = null;
+  private _focusedDebrisIndex: number = -1;
   private thrustArrow: THREE.ArrowHelper | null = null;
   private plume!: THREE.Mesh<THREE.ConeGeometry, THREE.MeshBasicMaterial>;
   private linkLine!: THREE.Line<THREE.BufferGeometry, THREE.LineDashedMaterial>;
@@ -899,11 +901,12 @@ export class SceneView {
     this.linkLine = new THREE.Line(
       new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]),
       new THREE.LineDashedMaterial({
-        color: COL.crit,
-        dashSize: 0.7,
-        gapSize: 0.5,
+        color: 0x7dd3fc,
+        dashSize: 0.45,
+        gapSize: 0.30,
         transparent: true,
-        opacity: 0.7,
+        opacity: 0.78,
+        depthWrite: false,
       })
     );
     this.linkLine.visible = false;
@@ -1176,8 +1179,10 @@ export class SceneView {
     const prng = new Mulberry32(1337);
 
     for (let i = 0; i < cap; i++) {
-      // Natural non-uniform scale: base uniform s in [0.70, 1.40] with axis jitter +-12%
-      const baseS = prng.range(0.70, 1.40);
+      // Proportional visual scale driven by realistic physical debris sizeM (0.12 m -> 3.40 m)
+      const sizeM = debrisBodies[i]?.sizeM ?? prng.range(0.18, 1.25);
+      const norm = THREE.MathUtils.clamp((sizeM - 0.10) / 3.30, 0, 1);
+      const baseS = 0.42 + Math.pow(norm, 0.72) * 1.43;
       this._debScaleX[i] = baseS * (1.0 + prng.range(-0.12, 0.12));
       this._debScaleY[i] = baseS * (1.0 + prng.range(-0.12, 0.12));
       this._debScaleZ[i] = baseS * (1.0 + prng.range(-0.12, 0.12));
@@ -1387,7 +1392,14 @@ export class SceneView {
       }
     }
 
-    // Faceted 3D Debris Inspection Model
+    // Faceted 3D Debris Inspection Model & Displacement Connector Line
+    const focusedDebIdx =
+      selected?.kind === 'deb' && typeof selected.index === 'number'
+        ? selected.index
+        : _threatIdx >= 0
+          ? _threatIdx
+          : -1;
+
     if (this.selectedDebrisMesh) {
       let debPos: number[] | null = null;
       if (selected?.kind === 'deb' && typeof selected.index === 'number') {
@@ -1398,6 +1410,8 @@ export class SceneView {
       if (debPos) {
         const dp = toScene(debPos);
         this.selectedDebrisMesh.position.copy(dp);
+        const debSizeScale = focusedDebIdx >= 0 && this._debScaleX[focusedDebIdx] ? this._debScaleX[focusedDebIdx] : 1.0;
+        this.selectedDebrisMesh.scale.setScalar(debSizeScale);
         this.selectedDebrisMesh.rotation.x += 0.008;
         this.selectedDebrisMesh.rotation.y += 0.012;
         this.selectedDebrisMesh.visible = true;
@@ -1592,9 +1606,49 @@ export class SceneView {
       const p = toScene(threatPos);
       this.threatRing.visible = true;
       this.threatRing.position.copy(p);
-      this.linkLine.visible = false; // Never draw Earth-piercing connector chord
     } else {
       this.threatRing.visible = false;
+    }
+
+    // Displacement connector line between focused debris and its paired/selected satellite
+    const selectedDebPosKm =
+      selected?.kind === 'deb' && typeof selected.index === 'number'
+        ? debris[selected.index]
+        : threatPos;
+
+    if (sat && sat.group.visible && selectedDebPosKm && (selected?.kind === 'deb' || threatPos)) {
+      const debP = toScene(selectedDebPosKm);
+      const satP = sat.group.position;
+
+      // Guard against drawing a straight chord through Earth's interior
+      const ab = this._tmp.copy(debP).sub(satP);
+      const lenSq = ab.lengthSq();
+      const chordDist = Math.sqrt(lenSq);
+      let t = lenSq > 1e-8 ? -satP.dot(ab) / lenSq : 0;
+      t = Math.max(0, Math.min(1, t));
+      const minDistToOrigin = Math.hypot(
+        satP.x + ab.x * t,
+        satP.y + ab.y * t,
+        satP.z + ab.z * t
+      );
+      const EARTH_SCENE_R = 6371 * KM;
+
+      if (minDistToOrigin >= EARTH_SCENE_R * 0.99 && chordDist <= 28.0) {
+        const linePosAttr = this.linkLine.geometry.getAttribute('position') as THREE.BufferAttribute;
+        if (linePosAttr && linePosAttr.count === 2) {
+          linePosAttr.setXYZ(0, satP.x, satP.y, satP.z);
+          linePosAttr.setXYZ(1, debP.x, debP.y, debP.z);
+          linePosAttr.needsUpdate = true;
+        } else {
+          this.linkLine.geometry.setFromPoints([satP, debP]);
+        }
+        this.linkLine.computeLineDistances();
+        this.linkLine.frustumCulled = false;
+        this.linkLine.visible = true;
+      } else {
+        this.linkLine.visible = false;
+      }
+    } else {
       this.linkLine.visible = false;
     }
 
@@ -1746,6 +1800,102 @@ export class SceneView {
       this.ghost.geometry.dispose();
       this.ghost = null;
     }
+  }
+
+  /**
+   * Renders a clean minimal dash-dot orbital path for the currently focused debris object.
+   * Hidden automatically when debBody is null or destroyed/removed.
+   */
+  public setFocusedDebrisOrbit(
+    debIndex: number,
+    debBody: SpaceBody | null,
+    stateAtFunc: (body: SpaceBody, t: number) => StateVector | null,
+    t0: number
+  ): void {
+    if (!debBody || debBody.lifecycle === 'DESTROYED' || debBody.lifecycle === 'REMOVED') {
+      if (this.debrisOrbitLine) {
+        this.debrisOrbitLine.visible = false;
+      }
+      this._focusedDebrisIndex = -1;
+      return;
+    }
+
+    if (this._focusedDebrisIndex === debIndex && this.debrisOrbitLine) {
+      this.debrisOrbitLine.visible = true;
+      return;
+    }
+
+    if (this.debrisOrbitLine) {
+      this.dynamic.remove(this.debrisOrbitLine);
+      this.debrisOrbitLine.geometry.dispose();
+      (this.debrisOrbitLine.material as THREE.Material).dispose();
+      this.debrisOrbitLine = null;
+    }
+
+    const pts: THREE.Vector3[] = [];
+    const periodMs = Math.max(60000, (debBody.period || 5400) * 1000);
+    for (let k = 0; k <= 180; k++) {
+      const st = stateAtFunc(debBody, t0 + (periodMs * k) / 180);
+      if (st) pts.push(toScene(st.r));
+    }
+
+    if (pts.length < 2) {
+      this._focusedDebrisIndex = -1;
+      return;
+    }
+
+    const geo = new THREE.BufferGeometry().setFromPoints(pts);
+    // Custom minimal dash-dot shader using Three.js lineDistance attribute
+    const mat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      uniforms: {
+        uColor: { value: new THREE.Color(0xf59e0b) },
+        uOpacity: { value: 0.82 },
+      },
+      vertexShader: `
+        attribute float lineDistance;
+        varying float vLineDistance;
+        void main() {
+          vLineDistance = lineDistance;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uColor;
+        uniform float uOpacity;
+        varying float vLineDistance;
+        void main() {
+          float cycle = mod(vLineDistance, 1.55);
+          // Dash [0.0..0.72], Gap [0.72..1.02], Dot [1.02..1.20], Gap [1.20..1.55]
+          bool onDash = cycle < 0.72;
+          bool onDot = cycle >= 1.02 && cycle < 1.20;
+          if (!onDash && !onDot) discard;
+          gl_FragColor = vec4(uColor, uOpacity);
+        }
+      `,
+    });
+
+    this.debrisOrbitLine = new THREE.Line(geo, mat);
+    this.debrisOrbitLine.computeLineDistances();
+    this.debrisOrbitLine.frustumCulled = false;
+    this.dynamic.add(this.debrisOrbitLine);
+    this._focusedDebrisIndex = debIndex;
+  }
+
+  public projectWorldToStage(worldPos: THREE.Vector3): { x: number; y: number; visible: boolean } {
+    const v = this._tmp.copy(worldPos).project(this.camera);
+    const w = this.canvas.clientWidth || this.renderer.domElement.clientWidth;
+    const h = this.canvas.clientHeight || this.renderer.domElement.clientHeight;
+    // Check if point is in front of camera (NDC z in [-1, 1]) and within viewport
+    const inFront = v.z >= -1 && v.z <= 1;
+    const x = (v.x * 0.5 + 0.5) * w;
+    const y = (-v.y * 0.5 + 0.5) * h;
+    return {
+      x,
+      y,
+      visible: inFront && x >= -40 && x <= w + 40 && y >= -40 && y <= h + 40,
+    };
   }
 
   public triggerCollisionEffect(

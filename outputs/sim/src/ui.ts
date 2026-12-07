@@ -31,8 +31,7 @@ export class UI {
   private sel: { kind: 'sat' | 'deb'; index: number } | null = null;
   private sats: SpaceBody[] = [];
   private debris: SpaceBody[] = [];
-  private satN: number = 5;
-  private debN: number = 200;
+  private satN: number = 10;
   private threatIndex?: number;
   private _tt?: ReturnType<typeof setTimeout>;
 
@@ -183,7 +182,8 @@ export class UI {
   public setCatalog(
     sats: SpaceBody[],
     debris: SpaceBody[],
-    riskOfDebris: RiskLevel[]
+    riskOfDebris: RiskLevel[],
+    dangerSats?: Set<number>
   ): void {
     this.sats = sats;
     this.debris = debris;
@@ -193,7 +193,7 @@ export class UI {
         index: i,
         name: b.name,
         norad: b.norad,
-        risk: 'safe' as const,
+        risk: (dangerSats?.has(i) ? 'crit' : 'safe') as RiskLevel,
         lifecycle: b.lifecycle,
       })),
       ...debris.map((b, i) => ({
@@ -209,12 +209,14 @@ export class UI {
   }
 
   public renderList(): void {
+    // Left panel displays only Protected Satellites (danger status shown directly on threatened satellites)
+    const satOnlyItems = this.items.filter(o => o.kind === 'sat');
     const rows = filterObjects(
-      this.items,
+      satOnlyItems,
       this.filter,
       this.satN,
-      this.debN,
-      this.threatIndex,
+      0,
+      undefined,
       180
     );
 
@@ -223,8 +225,8 @@ export class UI {
         .map(
           o => {
             const isDestroyed = o.lifecycle === 'DISSOLVING' || o.lifecycle === 'DESTROYED';
-            const pillText = isDestroyed ? 'DESTROYED' : o.kind === 'sat' ? 'PROTECTED' : o.risk === 'crit' ? 'DANGER' : 'SAFE';
-            const pillClass = isDestroyed ? 'danger' : o.kind === 'sat' ? 'protected' : o.risk === 'crit' ? 'danger' : 'safe';
+            const pillText = isDestroyed ? 'DESTROYED' : o.risk === 'crit' ? 'DANGER' : 'PROTECTED';
+            const pillClass = isDestroyed ? 'destroyed' : o.risk === 'crit' ? 'danger' : 'protected';
             const trashButton = isDestroyed
               ? `<button class="btn-trash" data-kind="${o.kind}" data-index="${o.index}" aria-label="Remove destroyed ${escapeHtml(o.name)}" title="Remove from list"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg></button>`
               : '';
@@ -240,17 +242,16 @@ export class UI {
       </div>`;
           }
         )
-        .join('') || `<p class="fine" style="padding:10px;">No objects match.</p>`;
+        .join('') || `<p class="fine" style="padding:10px;">No satellites match.</p>`;
 
     const countEl = $('activeObjCount');
     if (countEl) {
-      countEl.textContent = String(Math.min(this.satN, this.sats.length) + Math.min(this.debN, this.debris.length));
+      countEl.textContent = String(rows.length);
     }
   }
 
   public setCounts(satN: number, debN: number): void {
     this.satN = satN;
-    this.debN = debN;
     const satEl = $('satCount');
     if (satEl) {
       const activeSats = this.sats.slice(0, satN).filter(s => s.lifecycle !== 'REMOVED').length;
@@ -386,7 +387,8 @@ export class UI {
     const fuelEl = $('kpiFuel') || $('dodgeBurn');
 
     if (!plan) {
-      if (planStateEl) planStateEl.textContent = 'STANDBY';
+      const autoOn = ($('autoDodgeToggle') as HTMLInputElement | null)?.checked !== false;
+      if (planStateEl) planStateEl.textContent = autoOn ? 'STANDBY' : 'OFFLINE';
       return;
     }
 
@@ -490,6 +492,55 @@ export class UI {
     const text = $('earthLightText');
     if (text) {
       text.textContent = mode === 'full-lit' ? 'FULL LIT' : 'DAY / NIGHT';
+    }
+  }
+
+  public updateHoverCards(
+    sat: { visible: boolean; x: number; y: number; id: string; speed: string } | null,
+    deb: { visible: boolean; x: number; y: number; id: string; speed: string; size: string } | null
+  ): void {
+    const stage = $('stage');
+    const stageW = stage?.clientWidth || 800;
+    const stageH = stage?.clientHeight || 600;
+
+    const satCard = $('hoverSatCard');
+    if (satCard) {
+      if (sat && sat.visible) {
+        const cx = Math.max(92, Math.min(stageW - 92, sat.x));
+        const cy = Math.max(58, Math.min(stageH - 28, sat.y - 24));
+        satCard.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0) translate(-50%, -100%)`;
+        satCard.classList.add('visible');
+        const idEl = $('hoverSatId');
+        const spdEl = $('hoverSatSpeed');
+        if (idEl && idEl.textContent !== sat.id) idEl.textContent = sat.id;
+        if (spdEl && spdEl.textContent !== sat.speed) spdEl.textContent = sat.speed;
+      } else {
+        satCard.classList.remove('visible');
+      }
+    }
+
+    const debCard = $('hoverDebCard');
+    if (debCard) {
+      if (deb && deb.visible) {
+        // Offset slightly if overlapping satellite card
+        let offsetY = -22;
+        if (sat && sat.visible && Math.hypot(deb.x - sat.x, deb.y - sat.y) < 70) {
+          offsetY = 30;
+        }
+        const cx = Math.max(92, Math.min(stageW - 92, deb.x));
+        const cy = Math.max(66, Math.min(stageH - 28, deb.y + offsetY));
+        const anchorY = offsetY > 0 ? '0%' : '-100%';
+        debCard.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0) translate(-50%, ${anchorY})`;
+        debCard.classList.add('visible');
+        const idEl = $('hoverDebId');
+        const spdEl = $('hoverDebSpeed');
+        const szEl = $('hoverDebSize');
+        if (idEl && idEl.textContent !== deb.id) idEl.textContent = deb.id;
+        if (spdEl && spdEl.textContent !== deb.speed) spdEl.textContent = deb.speed;
+        if (szEl && szEl.textContent !== deb.size) szEl.textContent = deb.size;
+      } else {
+        debCard.classList.remove('visible');
+      }
     }
   }
 }

@@ -8,11 +8,11 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2307080a'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23ff4f00' stroke-width='3'/%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <script type="module" crossorigin src="/assets/index-BiN6Jwdr.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..700&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script type="module" crossorigin src="/assets/index--z0U_cHc.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/vendor-three-Bo1eU3fC.js">
   <link rel="modulepreload" crossorigin href="/assets/vendor-sgp4-DzoOSkRs.js">
-  <link rel="stylesheet" crossorigin href="/assets/index-BVUiZa2Q.css">
+  <link rel="stylesheet" crossorigin href="/assets/index-D3MS55Tc.css">
 </head>
 <body>
 <div id="app">
@@ -39,12 +39,12 @@
     <!-- LEFT SIDEBAR: Constellation & Object Roster -->
     <aside class="rail">
       <section class="block">
-        <div class="block-head"><h2>TEST CASE</h2></div>
+        <div class="block-head"><h2>Constellation</h2><span class="idx" title="ESA 2026 LEO Catalog Ratio (~1:2 Active to Tracked Debris)">1:2 LEO</span></div>
         <div class="counter">
           <label for="satCount">Protected Satellites</label>
           <div class="stepper">
             <button id="satMinus" data-step="sat" data-dir="-1" aria-label="Fewer satellites">−</button>
-            <output id="satCount">5</output>
+            <output id="satCount">10</output>
             <button id="satPlus" data-step="sat" data-dir="1" aria-label="More satellites">+</button>
           </div>
         </div>
@@ -52,14 +52,14 @@
           <label for="debrisCount">Tracked Debris</label>
           <div class="stepper">
             <button id="debMinus" data-step="deb" data-dir="-1" aria-label="Fewer debris">−</button>
-            <output id="debrisCount">200</output>
+            <output id="debrisCount">20</output>
             <button id="debPlus" data-step="deb" data-dir="1" aria-label="More debris">+</button>
           </div>
         </div>
       </section>
 
       <section class="block grow">
-        <div class="block-head"><h2>Monitored Objects</h2><span class="idx" id="activeObjCount">205</span></div>
+        <div class="block-head"><h2>Monitored Objects</h2><span class="idx" id="activeObjCount">30</span></div>
         <input id="search" class="search" type="search" aria-label="Filter objects by name" placeholder="Filter by name…" spellcheck="false" />
         <div id="objList" class="obj-list" role="listbox" aria-label="Tracked objects list" tabindex="0"></div>
         <span id="selName" class="sr-only" aria-live="polite">—</span>
@@ -85,6 +85,35 @@
       <div id="webglLostBanner" class="webgl-lost-banner" hidden role="alert">
         <span>WebGL Context Lost</span>
         <button id="webglReloadBtn" type="button">Click to reload</button>
+      </div>
+
+      <!-- Hovering Info Windows for Focused Satellite & Debris -->
+      <div id="hoverSatCard" class="hover-info-card sat" aria-hidden="true">
+        <div class="hover-card-head">
+          <span class="hover-dot sat"></span>
+          <span class="hover-id" id="hoverSatId">SAT-01</span>
+        </div>
+        <div class="hover-card-row">
+          <span class="hover-lbl">SPEED</span>
+          <b class="hover-val" id="hoverSatSpeed">7.56 km/s</b>
+        </div>
+      </div>
+
+      <div id="hoverDebCard" class="hover-info-card deb" aria-hidden="true">
+        <div class="hover-card-head">
+          <span class="hover-dot deb"></span>
+          <span class="hover-id" id="hoverDebId">DEB-101</span>
+        </div>
+        <div class="hover-card-grid">
+          <div class="hover-card-row">
+            <span class="hover-lbl">SPEED</span>
+            <b class="hover-val" id="hoverDebSpeed">7.48 km/s</b>
+          </div>
+          <div class="hover-card-row">
+            <span class="hover-lbl">SIZE</span>
+            <b class="hover-val" id="hoverDebSize">42 cm</b>
+          </div>
+        </div>
       </div>
 
       <div id="loading" class="loading" role="status" aria-live="polite"><span></span><p>Propagating LEO Catalog…</p></div>

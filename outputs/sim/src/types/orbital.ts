@@ -26,6 +26,7 @@ export interface SpaceBody {
   mm: Radians; // rad/min
   period: number; // seconds
   alt: Km;
+  sizeM?: number; // Physical diameter/span in meters for debris/satellites
   _synth?: SyntheticState;
   lifecycle?: LifecycleState;
   dissolveProgress?: number;
