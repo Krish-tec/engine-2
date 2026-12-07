@@ -702,6 +702,13 @@ export class OrbitRig {
       const ease = this._easeCubic(progress);
 
       this.target.lerpVectors(this._transitStartTarget, this._transitEndTarget, ease);
+      // If transitioning between two orbital objects on opposite sides of Earth, arc around Earth instead of flying through it
+      if (this._transitStartTarget.length() > OrbitRig.R_EARTH && this._transitEndTarget.length() > OrbitRig.R_EARTH) {
+        const minOrbitR = OrbitRig.R_EARTH + 2.5;
+        if (this.target.length() > 1e-3 && this.target.length() < minOrbitR) {
+          this.target.setLength(minOrbitR);
+        }
+      }
       this.radius = THREE.MathUtils.lerp(this._transitStartRadius, this._transitEndRadius, ease);
       this.theta = THREE.MathUtils.lerp(this._transitStartTheta, this._transitEndTheta, ease);
       this.phi = THREE.MathUtils.lerp(this._transitStartPhi, this._transitEndPhi, ease);

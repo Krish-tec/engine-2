@@ -230,7 +230,7 @@ function labelSprite(text: string, color = '#ece9e3'): THREE.Sprite {
  * opposite to the thrust direction (Newton's 3rd Law).
  */
 export class ThrusterPlume {
-  private points: THREE.Points<THREE.BufferGeometry, THREE.PointsMaterial>;
+  private points: THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>;
   private positions: Float32Array;
   private velocities: Float32Array;
   private lifetimes: Float32Array;
@@ -247,8 +247,8 @@ export class ThrusterPlume {
   private readonly emitDuration: number = 2.5; // seconds of wall-clock emission during initial deflection
   private readonly particleLifetime: number = 0.65; // seconds
   private readonly coneAngle: number = Math.PI / 13; // ~14 degrees
-  private readonly baseScale: number = 0.5;
-  private readonly maxScale: number = 2.0;
+  private readonly baseScale: number = 0.35;
+  private readonly maxScale: number = 1.0;
   private readonly nozzleCore: THREE.Sprite;
   private nozzleCoreMaterial: THREE.SpriteMaterial;
   private scene: THREE.Scene;
@@ -295,44 +295,36 @@ export class ThrusterPlume {
     geometry.setAttribute('aScale', new THREE.BufferAttribute(this.scales, 1));
     geometry.setAttribute('aAlpha', new THREE.BufferAttribute(this.alphas, 1));
 
-    const material = new THREE.PointsMaterial({
-      map: this.texture,
-      size: 1,
-      vertexColors: false,
+    const material = new THREE.ShaderMaterial({
       transparent: true,
-      opacity: 1,
-      blending: THREE.AdditiveBlending,
       depthWrite: false,
-      sizeAttenuation: true,
-      color: 0xFFFFFF,
-    });
-
-    // Custom shader for per-particle scale and alpha
-    material.onBeforeCompile = (shader) => {
-      shader.uniforms.uTime = { value: 0 };
-      shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', `
-          #include <common>
-          attribute float aScale;
-          attribute float aAlpha;
-          varying float vAlpha;
-          varying float vScale;
-        `)
-        .replace('gl_PointSize = size;', `
+      blending: THREE.AdditiveBlending,
+      uniforms: {
+        uMap: { value: this.texture },
+        uColor: { value: new THREE.Color(0xFFFFFF) },
+      },
+      vertexShader: `
+        attribute float aScale;
+        attribute float aAlpha;
+        varying float vAlpha;
+        void main() {
           vAlpha = aAlpha;
-          vScale = aScale;
-          gl_PointSize = size * aScale * (900.0 / -mvPosition.z);
-        `);
-      shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', `
-          #include <common>
-          varying float vAlpha;
-          varying float vScale;
-        `)
-        .replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', `
-          gl_FragColor = vec4( outgoingLight, vAlpha );
-        `);
-    };
+          vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+          gl_PointSize = clamp(aScale * (68.0 / max(2.5, -mvPosition.z)), 2.0, 18.0);
+          gl_Position = projectionMatrix * mvPosition;
+        }
+      `,
+      fragmentShader: `
+        uniform sampler2D uMap;
+        uniform vec3 uColor;
+        varying float vAlpha;
+        void main() {
+          if (vAlpha <= 0.01) discard;
+          vec4 tex = texture2D(uMap, gl_PointCoord);
+          gl_FragColor = vec4(uColor * tex.rgb, tex.a * vAlpha * 0.65);
+        }
+      `,
+    });
 
     this.points = new THREE.Points(geometry, material);
     this.points.frustumCulled = false;
@@ -384,7 +376,7 @@ export class ThrusterPlume {
     this.emitting = true;
     this.emitTimer = 0;
     this.nozzleCore.visible = true;
-    this.nozzleCoreMaterial.opacity = 1;
+    this.nozzleCoreMaterial.opacity = 0.72;
   }
 
   /**
@@ -411,7 +403,7 @@ export class ThrusterPlume {
     // Update nozzle core pulse
     if (this.emitting) {
       const pulse = 0.85 + 0.15 * Math.sin(performance.now() * 0.008);
-      this.nozzleCore.scale.set(0.4 * pulse * scaleFactor, 0.4 * pulse * scaleFactor, 1);
+      this.nozzleCore.scale.set(0.18 * pulse * scaleFactor, 0.18 * pulse * scaleFactor, 1);
     }
 
     // Emit new particles during emission phase
@@ -538,8 +530,7 @@ export class ThrusterPlume {
   dispose(): void {
     this.scene.remove(this.points);
     this.points.geometry.dispose();
-    (this.points.material as THREE.PointsMaterial).map?.dispose();
-    (this.points.material as THREE.PointsMaterial).dispose();
+    (this.points.material as THREE.ShaderMaterial).dispose();
     
     this.scene.remove(this.nozzleCore);
     this.nozzleCoreMaterial.map?.dispose();
@@ -1321,11 +1312,11 @@ export class SceneView {
         });
       }
 
-      // Dynamic Beacon Cross-Fade: smooth fade-out as camera enters micro-inspection range
+      // Dynamic Beacon Cross-Fade: smooth fade-out as camera enters micro-inspection range (avoid duplicate 3D label when HTML hover card is visible)
       const camDist = this.camera.position.distanceTo(p);
       const alpha = THREE.MathUtils.clamp((camDist - 2.5) / 9.5, 0.0, 0.95);
       if (s.beacon) (s.beacon.material as THREE.SpriteMaterial).opacity = alpha;
-      if (s.label) (s.label.material as THREE.SpriteMaterial).opacity = THREE.MathUtils.clamp((camDist - 3.5) / 8.0, 0.0, 0.95);
+      if (s.label) (s.label.material as THREE.SpriteMaterial).opacity = THREE.MathUtils.clamp((camDist - 12.0) / 8.0, 0.0, 0.95);
 
       const arrowScale = THREE.MathUtils.clamp(camDist * 0.065, 0.22, 2.4);
 

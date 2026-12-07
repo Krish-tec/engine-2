@@ -474,7 +474,7 @@ button.ghost[aria-pressed="true"] {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 10px;
+  padding: 6.5px 9px;
   border-radius: var(--md-shape-md);
   background: transparent;
   border: 1px solid transparent;
@@ -528,8 +528,11 @@ button.ghost[aria-pressed="true"] {
   box-shadow: 0 0 8px var(--md-sys-color-error);
 }
 
-.obj-name {
-  font-size: 12px;
+.obj-name,
+.obj .nm {
+  flex: 1;
+  min-width: 0;
+  font-size: 11.5px;
   font-weight: 500;
   color: var(--md-sys-color-on-surface);
   white-space: nowrap;
@@ -795,12 +798,12 @@ html[data-theme="light"] .stage {
   color: #bbf7d0;
 }
 
-/* M3 Snackbar / Toast */
+/* M3 Snackbar / Toast (Top Center, never overlapping bottom livePill) */
 .toast {
   position: absolute;
-  bottom: 54px;
+  top: 14px;
   left: 50%;
-  transform: translateX(-50%) translateY(10px);
+  transform: translateX(-50%) translateY(-10px);
   z-index: 15;
   padding: 8px 16px;
   border-radius: var(--md-shape-sm);
@@ -975,8 +978,9 @@ body[data-cinema="true"] .exit-cinema-btn {
 
 .kpi-val {
   font-family: var(--md-font-mono);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
   color: var(--md-sys-color-on-surface);
 }
 

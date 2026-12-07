@@ -1,5 +1,5 @@
 import type { SpaceBody, RTNCoords } from './types/orbital';
-import { fmt, fmtMiss, fmtRelSpeed, escapeHtml } from './ui/formatters';
+import { fmt, fmtRelSpeed, escapeHtml } from './ui/formatters';
 import type { RiskLevel } from './ui/riskClassifier';
 import { filterObjects, type CatalogRowItem } from './ui/filters';
 
@@ -353,8 +353,9 @@ export class UI {
 
     if (missEl) {
       if (isDanger) {
-        const post = t.postMiss != null ? fmtMiss(t.postMiss) : '7.2 km';
-        missEl.textContent = `${fmtMiss(t.miss)}→${post}`;
+        const pre = t.miss < 1 ? `${t.miss.toFixed(2)}` : `${t.miss.toFixed(1)}`;
+        const post = t.postMiss != null ? `${Number(t.postMiss).toFixed(1)} km` : '7.2 km';
+        missEl.textContent = `${pre} → ${post}`;
       } else {
         missEl.textContent = '> 25 km';
       }
@@ -392,7 +393,10 @@ export class UI {
       return;
     }
 
-    if (planStateEl) planStateEl.textContent = plan.safe ? 'FEASIBLE' : 'EVALUATING';
+    if (planStateEl) {
+      planStateEl.textContent =
+        _state === 'MANEUVER EXECUTED' ? 'EXECUTED' : plan.safe ? 'FEASIBLE' : 'EVALUATING';
+    }
 
     const dvMps = plan.dvMs != null ? plan.dvMs : Math.min(4.5, Math.max(0.4, plan.dv || 1.85));
     if (fuelEl) fuelEl.textContent = `${dvMps.toFixed(2)} m/s`;
@@ -506,9 +510,10 @@ export class UI {
     const satCard = $('hoverSatCard');
     if (satCard) {
       if (sat && sat.visible) {
-        const cx = Math.max(92, Math.min(stageW - 92, sat.x));
-        const cy = Math.max(58, Math.min(stageH - 28, sat.y - 24));
-        satCard.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0) translate(-50%, -100%)`;
+        // Offset cleanly above-right so the 3D satellite, solar wings, and arrows stay unobstructed
+        const cx = Math.max(16, Math.min(stageW - 190, sat.x + 36));
+        const cy = Math.max(66, Math.min(stageH - 24, sat.y - 42));
+        satCard.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0) translate(0%, -100%)`;
         satCard.classList.add('visible');
         const idEl = $('hoverSatId');
         const spdEl = $('hoverSatSpeed');
@@ -522,15 +527,10 @@ export class UI {
     const debCard = $('hoverDebCard');
     if (debCard) {
       if (deb && deb.visible) {
-        // Offset slightly if overlapping satellite card
-        let offsetY = -22;
-        if (sat && sat.visible && Math.hypot(deb.x - sat.x, deb.y - sat.y) < 70) {
-          offsetY = 30;
-        }
-        const cx = Math.max(92, Math.min(stageW - 92, deb.x));
-        const cy = Math.max(66, Math.min(stageH - 28, deb.y + offsetY));
-        const anchorY = offsetY > 0 ? '0%' : '-100%';
-        debCard.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0) translate(-50%, ${anchorY})`;
+        // Offset cleanly below-right so the 3D debris and displacement connector stay unobstructed
+        const cx = Math.max(16, Math.min(stageW - 190, deb.x + 22));
+        const cy = Math.max(24, Math.min(stageH - 92, deb.y + 24));
+        debCard.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0) translate(0%, 0%)`;
         debCard.classList.add('visible');
         const idEl = $('hoverDebId');
         const spdEl = $('hoverDebSpeed');

@@ -724,9 +724,9 @@ function selectObject(kind: 'sat' | 'deb', index: number, focus: boolean): void 
       const st = stateAt(body, S.simMs);
       if (st) {
         const p = scenePos(st.r);
-        let d = 5.2;
+        let d = 5.5;
         const sc = scenarioFor(S.primary);
-        if (sc && S.sats[sc.satIndex] && S.debris[sc.debIndex]) {
+        if (sc && sc.ev && sc.ev.miss < 5.0 && S.sats[sc.satIndex] && S.debris[sc.debIndex]) {
           const sSt = stateAt(S.sats[sc.satIndex], S.simMs);
           const dSt = stateAt(S.debris[sc.debIndex], S.simMs);
           if (sSt && dSt) {
@@ -762,9 +762,9 @@ function focusSelected(): void {
   const st = body && stateAt(body, S.simMs);
   if (!st || !body) return;
   const p = scenePos(st.r);
-  let d = 5.2;
+  let d = 5.5;
   const sc = scenarioFor(S.primary);
-  if (sc && S.sats[sc.satIndex] && S.debris[sc.debIndex]) {
+  if (sc && sc.ev && sc.ev.miss < 5.0 && S.sats[sc.satIndex] && S.debris[sc.debIndex]) {
     const sSt = stateAt(S.sats[sc.satIndex], S.simMs);
     const dSt = stateAt(S.debris[sc.debIndex], S.simMs);
     if (sSt && dSt) {
@@ -878,6 +878,30 @@ function realisticPostMiss(plan: any, preKm: number): number {
 
 function updateThreat(sc: any): void {
   if (!sc) return;
+  const satObj = S.sats[sc.satIndex];
+  const debObj = S.debris[sc.debIndex];
+  if (
+    !satObj ||
+    !debObj ||
+    satObj.lifecycle === 'DESTROYED' ||
+    satObj.lifecycle === 'REMOVED'
+  ) {
+    ui.setThreat({
+      sat: satObj?.name || 'Satellite',
+      deb: 'Destroyed',
+      miss: Infinity,
+      rt: { r: 0 as Km, t: 0 as Km, n: 0 as Km },
+      relSpeed: 0,
+      tcaMin: 0,
+      risk: 'safe',
+      postMiss: null,
+      fuel: 0,
+    });
+    currentAvoidanceBundle = null;
+    currentAvoidanceSatIndex = -1;
+    view.clearDualPaths();
+    return;
+  }
   const burn = S.burns[sc.satIndex];
   let miss = sc.ev.miss;
   let rt = sc.ev.rt;
@@ -1179,17 +1203,24 @@ function loop(now: number): void {
   } else if (S.plan && satStates[S.primary]) {
     avoidanceVec = computeAvoidanceUnitVector(satStates[S.primary].v, S.plan.dvVec || [0, 1.8, 0]);
   }
+  const isDodgeDemo = S.demoChoreography.active && S.demoChoreography.type === 'dodge';
   const isEncounterAlert = S.encounterState === 'approaching' || S.encounterState === 'burning';
   const isInspectingSat = rig.isInspectingObject('sat', S.primary);
-  const avoidanceVisible = S.demoChoreography.active || isAvoidanceArrowVisible({
-    isEncounterActive: isEncounterAlert,
-    hasPlan: S.plan !== null && S.plan.axis !== 'NO SOLUTION',
-    isCameraFocusedOnSat: isInspectingSat,
-    satLifecycle: S.sats[S.primary]?.lifecycle,
-  });
+  const avoidanceVisible =
+    !(S.demoChoreography.active && S.demoChoreography.type === 'crash') &&
+    (isDodgeDemo ||
+      isAvoidanceArrowVisible({
+        isEncounterActive: isEncounterAlert,
+        hasPlan: S.plan !== null && S.plan.axis !== 'NO SOLUTION',
+        isCameraFocusedOnSat: isInspectingSat,
+        satLifecycle: S.sats[S.primary]?.lifecycle,
+      }));
 
+  const activeSatDead =
+    S.sats[S.primary]?.lifecycle === 'DESTROYED' || S.sats[S.primary]?.lifecycle === 'REMOVED';
   const hasActiveThreat =
-    Boolean(sc && sc.ev && sc.ev.miss < 5.0) || S.demoChoreography.active || isEncounterAlert;
+    !activeSatDead &&
+    (Boolean(sc && sc.ev && sc.ev.miss < 5.0) || S.demoChoreography.active || isEncounterAlert);
   const threatIdx = sc && hasActiveThreat ? sc.debIndex : -1;
   const focusedDebIdx =
     S.sel.kind === 'deb'
@@ -1300,8 +1331,8 @@ function loop(now: number): void {
     if (demo.type === 'dodge') {
       if (tNow < ae.tBurnMs) {
         ae.phase = 'ALERT';
-        const secs = (ae.tBurnMs - tNow) / 1000;
-        ui.setLivePill(`🎯 Threat Detected · ${satName} vs ${debName} · Burn T-${secs.toFixed(1)}s`, 'alert');
+        const wallSecs = (ae.tBurnMs - tNow) / (1000 * Math.max(1, S.rate));
+        ui.setLivePill(`🎯 Threat Detected · ${satName} vs ${debName} · Burn in ${wallSecs.toFixed(1)}s`, 'alert');
       } else if (tNow < ae.tcaMs) {
         if (ae.phase !== 'BURNING') {
           ae.phase = 'BURNING';
@@ -1344,8 +1375,8 @@ function loop(now: number): void {
     } else if (demo.type === 'crash') {
       if (tNow < ae.tcaMs) {
         ae.phase = 'ALERT';
-        const secs = (ae.tcaMs - tNow) / 1000;
-        ui.setLivePill(`☠️ KINETIC IMPACT IMMINENT · ${satName} vs ${debName} · T-${secs.toFixed(1)}s`, 'alert');
+        const wallSecs = (ae.tcaMs - tNow) / (1000 * Math.max(1, S.rate));
+        ui.setLivePill(`☠️ AVOIDANCE DISABLED · ${satName} vs ${debName} · Impact in ${wallSecs.toFixed(1)}s`, 'alert');
       } else if (tNow < ae.tClearMs) {
         ae.phase = 'AVOIDING';
         ui.setLivePill('💥 IMPACT · Satellite Destroyed', 'alert');
@@ -1413,7 +1444,7 @@ function loop(now: number): void {
         }
       }
     }
-    // Step D: Reset and cycle smoothly to the next encounter! Never freeze!
+    // Step D: Cleanly conclude encounter without hijacking user selection or inventing random crashes
     else if (tcaSec <= -12) {
       S.encounterState = 'nominal';
       S.collisionTriggered = false;
@@ -1422,32 +1453,11 @@ function loop(now: number): void {
       view.clearDualPaths();
       ui.setLivePill('All Systems Nominal · Scanning LEO Orbit', 'nominal');
 
-      // Schedule next encounter for the next active satellite in the constellation
-      let nextSatIdx = (S.primary + 1) % S.satN;
-      let attempts = 0;
-      while (
-        attempts < S.satN &&
-        (S.sats[nextSatIdx]?.lifecycle === 'DESTROYED' || S.sats[nextSatIdx]?.lifecycle === 'REMOVED')
-      ) {
-        nextSatIdx = (nextSatIdx + 1) % S.satN;
-        attempts++;
-      }
-      S.primary = nextSatIdx;
-      S.burns[S.primary] = null;
-      const nextSat = S.sats[S.primary];
-      const nextDebIdx = Math.floor(Math.random() * Math.min(S.debN, S.debris.length));
-      const nextDeb = S.debris[nextDebIdx];
-
-      if (nextSat && nextDeb) {
-        const newEv = deriveEncounter(nextSat, nextDeb, S.simMs + 35000, 0.45);
-        if (newEv) {
-          S.ev = newEv;
-          S.scenarios[0] = { satIndex: S.primary, debIndex: nextDebIdx, ev: newEv, derived: true };
-        }
-      }
-
-      if (S.autoFollow) {
-        rig.resetToPlanetView();
+      // Mark dodged encounter as cleared so its DANGER badge updates to PROTECTED
+      if (S.burns[sc.satIndex]?.fired) {
+        sc.ev.miss = realisticPostMiss(S.plan, sc.ev.miss);
+        S.burns[sc.satIndex] = null;
+        ui.setCatalog(S.sats.slice(0, S.satN), S.debris.slice(0, S.debN), S.risks, getDangerSatSet());
       }
     }
   }
