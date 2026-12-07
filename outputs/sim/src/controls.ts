@@ -476,8 +476,10 @@ export class OrbitRig {
   }
 
   public orbit(dx: number, dy: number): void {
-    this.goalTheta -= dx * 0.0055;
-    this.goalPhi = Math.min(Math.PI - 0.06, Math.max(0.06, this.goalPhi - dy * 0.0055));
+    // Consistent grab-to-rotate: dragging right rotates object right (camera orbits left: +theta);
+    // dragging down tilts object down (camera orbits up toward +Y: -phi).
+    this.goalTheta += dx * 0.0055;
+    this.goalPhi = Math.min(Math.PI - 0.08, Math.max(0.08, this.goalPhi - dy * 0.0055));
     this.mode = 'ORBIT';
     this.onChange(this.mode);
   }

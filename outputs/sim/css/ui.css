@@ -234,35 +234,43 @@ button {
 .bar-right {
   display: flex;
   align-items: center;
-  gap: 6px;
-}
-
-/* M3 Expressive Tonal Pill Action Buttons */
-button.ghost {
-  height: 34px;
-  padding: 0 14px;
+  gap: 4px;
+  padding: 4px;
   border-radius: var(--md-shape-full);
   background: var(--md-sys-color-surface-container-high);
-  border: 1px solid var(--md-sys-color-outline-variant);
-  color: var(--md-sys-color-on-surface);
+}
+
+.btn-ico {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+/* M3 Expressive Segmented Tonal Pill Action Buttons */
+button.ghost {
+  height: 32px;
+  padding: 0 13px;
+  border-radius: var(--md-shape-full);
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   transition:
     background-color 200ms var(--md-motion-emphasized),
-    border-color 200ms var(--md-motion-emphasized),
     color 200ms var(--md-motion-emphasized),
+    border-radius 260ms var(--md-motion-spring),
     transform 320ms var(--md-motion-spring);
 }
 
 button.ghost:hover {
-  background: var(--md-sys-color-primary-container);
-  border-color: var(--md-sys-color-primary);
-  color: var(--md-sys-color-on-primary-container);
-  transform: translateY(-1px);
+  background: var(--md-sys-color-surface-container-highest);
+  color: var(--md-sys-color-on-surface);
+  border-radius: var(--md-shape-md);
 }
 
 button.ghost:active {
@@ -271,8 +279,8 @@ button.ghost:active {
 
 button.ghost[aria-pressed="true"] {
   background: var(--md-sys-color-tertiary-container);
-  border-color: var(--md-sys-color-tertiary);
   color: var(--md-sys-color-on-tertiary-container);
+  border-radius: var(--md-shape-md);
 }
 
 /* ==========================================================================
@@ -294,10 +302,10 @@ button.ghost[aria-pressed="true"] {
   background: var(--md-sys-color-surface-container-low);
   scrollbar-width: thin;
   scrollbar-color: var(--md-sys-color-outline-variant) transparent;
-  padding: 10px;
+  padding: 8px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .rail {
@@ -323,20 +331,17 @@ button.ghost[aria-pressed="true"] {
 }
 
 /* ==========================================================================
-   M3 EXPRESSIVE TONAL CARDS (.block)
+   M3 EXPRESSIVE TONAL CARDS (.block — Tonal Elevation Replaces Borders)
    ========================================================================== */
 .block {
   background: var(--md-sys-color-surface-container);
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: var(--md-shape-lg);
-  padding: 12px 13px;
-  transition:
-    background-color 240ms var(--md-motion-emphasized),
-    border-color 240ms var(--md-motion-emphasized);
+  border-radius: 20px;
+  padding: 11px 13px;
+  transition: background-color 240ms var(--md-motion-emphasized);
 }
 
 .block.tight {
-  padding: 11px 13px;
+  padding: 10px 13px;
 }
 
 .block.grow {
@@ -432,16 +437,31 @@ button.ghost[aria-pressed="true"] {
 }
 
 /* ==========================================================================
-   M3 DOCKED SEARCH BAR & MONITORED OBJECT LIST
+   M3 DOCKED SEARCH BAR WITH LEADING ICON & MONITORED OBJECT LIST
    ========================================================================== */
+.search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.search-ico {
+  position: absolute;
+  left: 12px;
+  width: 15px;
+  height: 15px;
+  color: var(--md-sys-color-on-surface-variant);
+  pointer-events: none;
+}
+
 .search {
   width: 100%;
   height: 36px;
-  padding: 0 14px;
-  margin-bottom: 8px;
+  padding: 0 14px 0 34px;
   border-radius: var(--md-shape-xl);
   background: var(--md-sys-color-surface-container-highest);
-  border: 1px solid transparent;
+  border: 1.5px solid transparent;
   color: var(--md-sys-color-on-surface);
   font-size: 12px;
   outline: none;
@@ -640,12 +660,8 @@ html[data-theme="light"] .stage {
 }
 
 .gizmo-container {
-  width: 72px;
-  height: 72px;
-  border-radius: var(--md-shape-full);
-  background: rgba(22, 28, 40, 0.65);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(125, 211, 252, 0.16);
+  display: grid;
+  place-items: center;
 }
 
 .gizmo-reset-btn {
@@ -1007,8 +1023,8 @@ body[data-cinema="true"] .exit-cinema-btn {
 
 .ui-switch {
   position: relative;
-  width: 48px;
-  height: 28px;
+  width: 52px;
+  height: 30px;
   border-radius: var(--md-shape-full);
   background: var(--md-sys-color-surface-container-highest);
   border: 2px solid var(--md-sys-color-outline);
@@ -1020,17 +1036,29 @@ body[data-cinema="true"] .exit-cinema-btn {
 .ui-switch .switch-knob {
   position: absolute;
   top: 50%;
-  left: 4px;
+  left: 5px;
   width: 16px;
   height: 16px;
   border-radius: var(--md-shape-full);
   background: var(--md-sys-color-outline);
+  color: transparent;
+  display: grid;
+  place-items: center;
   transform: translateY(-50%);
   transition:
     transform 320ms var(--md-motion-spring),
     width 220ms var(--md-motion-spring),
     height 220ms var(--md-motion-spring),
+    color 180ms,
     background-color 220ms var(--md-motion-emphasized);
+}
+
+.ui-switch .switch-knob svg {
+  width: 13px;
+  height: 13px;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 180ms, transform 240ms var(--md-motion-spring);
 }
 
 .ui-switch:hover .switch-knob {
@@ -1044,10 +1072,16 @@ body[data-cinema="true"] .exit-cinema-btn {
 }
 
 .ui-switch.on .switch-knob {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   background: var(--md-sys-color-on-primary);
+  color: var(--md-sys-color-primary);
   transform: translate(20px, -50%);
+}
+
+.ui-switch.on .switch-knob svg {
+  opacity: 1;
+  transform: scale(1);
 }
 
 /* M3 Expressive Action Buttons */
@@ -1060,14 +1094,18 @@ body[data-cinema="true"] .exit-cinema-btn {
 
 .primary-btn {
   width: 100%;
-  height: 38px;
+  height: 40px;
   border-radius: var(--md-shape-full);
   background: var(--md-sys-color-primary);
   color: var(--md-sys-color-on-primary);
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  letter-spacing: 0.03em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
   transition:
     filter 180ms,
     transform 300ms var(--md-motion-spring),
@@ -1098,16 +1136,22 @@ body[data-cinema="true"] .exit-cinema-btn {
   color: var(--md-sys-color-error);
   font-size: 11.5px;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
   transition:
     background-color 200ms,
     color 200ms,
+    border-radius 240ms var(--md-motion-spring),
     transform 300ms var(--md-motion-spring);
 }
 
 .danger-outline-btn:hover {
   background: var(--md-sys-color-error-container);
   color: var(--md-sys-color-on-error-container);
+  border-radius: var(--md-shape-md);
   transform: translateY(-1px);
 }
 
@@ -1115,7 +1159,7 @@ body[data-cinema="true"] .exit-cinema-btn {
   transform: scale(0.97);
 }
 
-/* M3 Expressive Slider & Playback Bar */
+/* M3 Expressive Slider (Thicker Track + Signature Vertical Pill Thumb) */
 .speed-slider-wrap {
   display: flex;
   flex-direction: column;
@@ -1145,7 +1189,7 @@ body[data-cinema="true"] .exit-cinema-btn {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 8px;
+  height: 12px;
   border-radius: var(--md-shape-full);
   background: linear-gradient(
     to right,
@@ -1161,17 +1205,18 @@ body[data-cinema="true"] .exit-cinema-btn {
 .speed-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 18px;
-  height: 18px;
+  width: 6px;
+  height: 24px;
   border-radius: var(--md-shape-full);
   background: var(--md-sys-color-primary);
-  border: 2.5px solid var(--md-sys-color-surface-container);
+  outline: 2.5px solid var(--md-sys-color-surface-container);
   box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
-  transition: transform 240ms var(--md-motion-spring);
+  transition: transform 240ms var(--md-motion-spring), width 200ms var(--md-motion-spring);
 }
 
 .speed-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.18);
+  transform: scaleY(1.1);
+  width: 8px;
 }
 
 .speed-ticks {

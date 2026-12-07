@@ -9,10 +9,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..700&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <script type="module" crossorigin src="/assets/index-BJRvI8dO.js"></script>
+  <script type="module" crossorigin src="/assets/index-DX9QaaBA.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/vendor-three-Bo1eU3fC.js">
   <link rel="modulepreload" crossorigin href="/assets/vendor-sgp4-DzoOSkRs.js">
-  <link rel="stylesheet" crossorigin href="/assets/index-DXKXEmL1.css">
+  <link rel="stylesheet" crossorigin href="/assets/index-DDiZ6Vpc.css">
 </head>
 <body>
 <div id="app">
@@ -26,8 +26,11 @@
       <div><b>QUANTUM<span>ORBIT</span></b></div>
     </div>
     <div class="bar-mid"></div>
-    <div class="bar-right">
-      <button class="ghost" id="earthLightBtn" title="Toggle Earth Illumination (Full Lit vs Day/Night)"><span id="earthLightText">FULL LIT</span></button>
+    <div class="bar-right" role="group" aria-label="Workspace actions">
+      <button class="ghost" id="earthLightBtn" title="Toggle Earth Illumination (Full Lit vs Day/Night)">
+        <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span id="earthLightText">FULL LIT</span>
+      </button>
       <button class="ghost" id="ecoBtn" title="Toggle Battery-Saver Eco Mode (30 FPS, 1.0x DPR)" aria-pressed="false">ECO</button>
       <button class="ghost" id="cinemaBtn" title="Toggle Cinema View (Z)">CINEMA</button>
       <button class="ghost" id="helpBtn" title="Navigation Guide">HELP</button>
@@ -59,8 +62,11 @@
       </section>
 
       <section class="block grow">
-        <div class="block-head"><h2>Monitored Objects</h2><span class="idx" id="activeObjCount">30</span></div>
-        <input id="search" class="search" type="search" aria-label="Filter objects by name" placeholder="Filter by name…" spellcheck="false" />
+        <div class="block-head"><h2>Monitored Objects</h2><span class="idx" id="activeObjCount">10</span></div>
+        <div class="search-wrap">
+          <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="search" class="search" type="search" aria-label="Filter objects by name" placeholder="Search satellites…" spellcheck="false" />
+        </div>
         <div id="objList" class="obj-list" role="listbox" aria-label="Tracked objects list" tabindex="0"></div>
         <span id="selName" class="sr-only" aria-live="polite">—</span>
       </section>
@@ -162,20 +168,26 @@
         <div class="switch-row">
           <span>Auto-Avoidance AI</span>
           <button type="button" role="switch" aria-checked="true" id="autoDodgeBtn" class="ui-switch on" aria-label="Toggle autonomous collision avoidance">
-            <span class="switch-knob"></span>
+            <span class="switch-knob"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           </button>
           <input type="checkbox" id="autoDodgeToggle" checked class="sr-only" aria-label="Auto-Avoidance AI" />
         </div>
         <div class="switch-row">
           <span>Auto-Focus Threats</span>
           <button type="button" role="switch" aria-checked="true" id="autoFollowBtn" class="ui-switch on" aria-label="Toggle auto-focus threats">
-            <span class="switch-knob"></span>
+            <span class="switch-knob"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           </button>
           <input type="checkbox" id="autoFollowToggle" checked class="sr-only" aria-label="Auto-Focus Threats" />
         </div>
         <div class="action-stack">
-          <button id="executeBtn" class="primary-btn">TRIGGER DODGE NOW</button>
-          <button id="testCrashBtn" class="danger-outline-btn" title="Simulate direct kinetic collision without avoidance burn">SIMULATE CRASH</button>
+          <button id="executeBtn" class="primary-btn">
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" fill="currentColor"/></svg>
+            <span>TRIGGER DODGE NOW</span>
+          </button>
+          <button id="testCrashBtn" class="danger-outline-btn" title="Simulate direct kinetic collision without avoidance burn">
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L2 20h20L12 3zm0 6v5m0 3.5v.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>SIMULATE CRASH</span>
+          </button>
         </div>
       </section>
 
