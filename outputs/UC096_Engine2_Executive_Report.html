@@ -6,8 +6,8 @@
   <title>UC-096: QuantumOrbit (Engine 2) — Executive Report</title>
   <style>
     @page {
-      size: A4 portrait;
-      margin: 12mm 15mm 12mm 15mm;
+      size: A4;
+      margin: 15mm 14mm 14mm 14mm;
     }
 
     :root {
@@ -32,17 +32,19 @@
       font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
       color: var(--ink);
       background: #ffffff;
-      font-size: 9pt;
-      line-height: 1.42;
+      font-size: 8.8pt;
+      line-height: 1.34;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
 
-    /* Clean Header */
+    /* Title block */
     .header {
       border-bottom: 2px solid var(--charcoal);
-      padding-bottom: 10px;
-      margin-bottom: 12px;
+      padding-bottom: 7px;
+      margin-bottom: 9px;
+      page-break-inside: avoid;
+      break-inside: avoid;
     }
 
     .eyebrow {
@@ -51,28 +53,28 @@
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--green);
-      margin-bottom: 3px;
+      margin-bottom: 2px;
     }
 
     h1 {
-      font-size: 18pt;
+      font-size: 16.5pt;
       font-weight: 700;
       color: var(--charcoal);
-      line-height: 1.2;
+      line-height: 1.15;
     }
 
     .subtitle {
-      font-size: 10pt;
+      font-size: 9.5pt;
       color: var(--muted);
-      margin-top: 2px;
+      margin-top: 1px;
     }
 
     .meta {
-      margin-top: 8px;
-      font-size: 8pt;
+      margin-top: 6px;
+      font-size: 7.6pt;
       color: var(--muted);
       display: flex;
-      gap: 16px;
+      gap: 14px;
       flex-wrap: wrap;
     }
 
@@ -80,50 +82,52 @@
       color: var(--charcoal);
     }
 
-    /* Simple Summary Callout */
+    /* Overview callout */
     .summary {
       background: var(--bg-soft);
       border-left: 3px solid var(--green);
-      padding: 9px 12px;
-      margin-bottom: 14px;
-      font-size: 9.2pt;
+      padding: 7px 11px;
+      margin-bottom: 9px;
+      font-size: 8.8pt;
+      page-break-inside: avoid;
+      break-inside: avoid;
     }
 
     /* Headings */
     h2 {
-      font-size: 11.5pt;
+      font-size: 11pt;
       font-weight: 700;
       color: var(--charcoal);
       border-bottom: 1px solid var(--border);
-      padding-bottom: 4px;
-      margin: 15px 0 8px 0;
+      padding-bottom: 3px;
+      margin: 10px 0 6px 0;
       page-break-after: avoid;
       break-after: avoid;
     }
 
     h3 {
-      font-size: 9.5pt;
+      font-size: 9pt;
       font-weight: 700;
       color: var(--charcoal);
-      margin: 9px 0 3px 0;
+      margin: 6px 0 2px 0;
       page-break-after: avoid;
       break-after: avoid;
     }
 
     p {
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
     ul {
-      margin: 3px 0 8px 16px;
+      margin: 2px 0 6px 15px;
     }
 
     li {
-      margin-bottom: 3.5px;
+      margin-bottom: 2.5px;
     }
 
     .ref-tag {
-      font-size: 7.8pt;
+      font-size: 7.5pt;
       color: var(--muted);
     }
 
@@ -137,31 +141,33 @@
       font-weight: 600;
     }
 
-    /* Clean Simple Table */
+    /* Table */
     .block {
-      margin: 10px 0 12px 0;
+      margin: 7px 0 8px 0;
       page-break-inside: avoid;
       break-inside: avoid;
     }
 
     .caption {
-      font-size: 8pt;
+      font-size: 7.8pt;
       font-weight: 600;
       color: var(--muted);
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
     table.simple {
       width: 100%;
       border-collapse: collapse;
-      font-size: 8.3pt;
+      font-size: 8pt;
       border-top: 1.5px solid var(--charcoal);
       border-bottom: 1.5px solid var(--charcoal);
+      page-break-inside: avoid;
+      break-inside: avoid;
     }
 
     table.simple th {
       text-align: left;
-      padding: 6px 7px;
+      padding: 4.5px 6px;
       font-weight: 700;
       color: var(--charcoal);
       border-bottom: 1px solid var(--charcoal);
@@ -169,7 +175,7 @@
     }
 
     table.simple td {
-      padding: 5.5px 7px;
+      padding: 4px 6px;
       border-bottom: 1px solid var(--border);
       vertical-align: top;
     }
@@ -187,12 +193,12 @@
       font-weight: 700;
     }
 
-    /* Clean 4-Metric Strip */
+    /* KPI strip */
     .metrics {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin: 8px 0 12px 0;
+      gap: 6px;
+      margin: 6px 0 8px 0;
       page-break-inside: avoid;
       break-inside: avoid;
     }
@@ -200,7 +206,7 @@
     .metric {
       background: var(--bg-soft);
       border: 1px solid var(--border);
-      padding: 8px 10px;
+      padding: 6px 8px;
     }
 
     .metric.green {
@@ -214,7 +220,7 @@
     }
 
     .metric-val {
-      font-size: 13.5pt;
+      font-size: 13pt;
       font-weight: 700;
       color: var(--charcoal);
       line-height: 1.1;
@@ -224,52 +230,79 @@
     .metric.crimson .metric-val { color: var(--crimson); }
 
     .metric-lbl {
-      font-size: 7.8pt;
+      font-size: 7.6pt;
       font-weight: 600;
       margin-top: 2px;
     }
 
     .metric-sub {
-      font-size: 7pt;
+      font-size: 6.8pt;
       color: var(--muted);
     }
 
-    /* Clean Chart Frame */
+    /* Chart frame */
     .chart-box {
       border: 1px solid var(--border);
-      padding: 8px 10px;
+      padding: 6px 8px;
       background: #ffffff;
+      page-break-inside: avoid;
+      break-inside: avoid;
     }
 
-    /* Simple Formula Box */
+    /* Formula box */
     .formula {
       background: var(--bg-soft);
       border-left: 3px solid var(--charcoal);
-      padding: 6px 12px;
-      margin: 7px 0;
-      font-size: 9.2pt;
+      padding: 5px 11px;
+      margin: 5px 0;
+      font-size: 8.9pt;
       font-weight: 600;
       color: var(--charcoal);
       page-break-inside: avoid;
       break-inside: avoid;
     }
 
-    /* Compact Reference List */
+    /* References */
     ol.refs {
-      margin: 4px 0 0 16px;
-      font-size: 7.6pt;
-      line-height: 1.38;
+      margin: 3px 0 0 15px;
+      font-size: 7.3pt;
+      line-height: 1.34;
       color: var(--muted);
     }
 
     ol.refs li {
-      margin-bottom: 2.5px;
+      margin-bottom: 2px;
+      page-break-inside: avoid;
+      break-inside: avoid;
     }
 
     ol.refs a {
       color: var(--charcoal);
       text-decoration: none;
-      word-break: break-all;
+      overflow-wrap: anywhere;
+      word-break: normal;
+    }
+
+    /* Pagination guards */
+    .section {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    #section-3 {
+      page-break-before: always;
+      break-before: page;
+    }
+
+    .diagram {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .diagram svg {
+      display: block;
+      width: 100%;
+      height: auto;
     }
   </style>
 </head>
@@ -288,246 +321,254 @@
     </div>
   </header>
 
-  <div class="summary">
-    <strong>Overview:</strong> Orbital debris congestion is rising sharply—SpaceX Starlink made <strong>207,152</strong> collision avoidance maneuvers in six months, and ISRO's annual dodges jumped <strong>80%</strong>. Existing tools are either closed-source, agency-only, or expensive enterprise platforms. <strong>Engine 2</strong> provides a free, real-time 3D browser system for fuel-minimal collision avoidance today, with a clear <strong>QUBO/QAOA quantum roadmap</strong> for future constellation-scale coordination.
-  </div>
-
   <!-- SECTION 1 -->
-  <h2>1. Existing Solutions (Prior Art)</h2>
+  <section class="section" id="section-1">
+    <div class="summary">
+      <strong>Overview:</strong> Orbital debris congestion is rising sharply—SpaceX Starlink made <strong>207,152</strong> collision avoidance maneuvers in six months, and ISRO's annual dodges jumped <strong>80%</strong>. Existing tools are either closed-source, agency-only, or expensive enterprise platforms. <strong>Engine 2</strong> provides a free, real-time 3D browser system for fuel-minimal collision avoidance today, with a clear <strong>QUBO/QAOA quantum roadmap</strong> for future constellation-scale coordination.
+    </div>
 
-  <h3>SpaceX Starlink — Onboard Autonomous Avoidance</h3>
-  <ul>
-    <li>Automatically dodges threats across the world's largest LEO constellation.</li>
-    <li>Executed <strong>144,404</strong> maneuvers (Dec 2024–May 2025), jumping to <strong>207,152</strong> (Dec 2025–May 2026) <span class="ref-tag">[7, 8]</span>.</li>
-    <li><span class="risk">Gap:</span> Completely proprietary and locked to SpaceX's internal fleet.</li>
-  </ul>
+    <h2>1. Existing Solutions (Prior Art)</h2>
 
-  <h3>ESA CREAM — Automated Mitigation</h3>
-  <ul>
-    <li>ESA's Space Safety Programme automation project (launched 2020 with GMV &amp; Guardtime) <span class="ref-tag">[5]</span>.</li>
-    <li>Automates alerts and maneuver design; currently a ground pilot preparing for in-orbit digital-payload demos.</li>
-  </ul>
+    <h3>SpaceX Starlink — Onboard Autonomous Avoidance</h3>
+    <ul>
+      <li>Automatically dodges threats across the world's largest LEO constellation.</li>
+      <li>Executed <strong>144,404</strong> maneuvers (Dec 2024–May 2025), jumping to <strong>207,152</strong> (Dec 2025–May 2026) <span class="ref-tag">[7, 8]</span>.</li>
+      <li><span class="risk">Gap:</span> Completely proprietary and locked to SpaceX's internal fleet.</li>
+    </ul>
 
-  <h3>Commercial Platforms (Kayhan Space &amp; LeoLabs)</h3>
-  <ul>
-    <li><strong>Kayhan Space (Satcat):</strong> Cuts operator response time by <strong>&gt;95%</strong>; selected for the US TraCSS Pathfinder <span class="ref-tag">[9]</span>.</li>
-    <li><strong>LeoLabs:</strong> Global radar network tracking debris down to <strong>2 cm</strong> with automated Conjunction Data Messages <span class="ref-tag">[10]</span>.</li>
-  </ul>
+    <h3>ESA CREAM — Automated Mitigation</h3>
+    <ul>
+      <li>ESA's Space Safety Programme automation project (launched 2020 with GMV &amp; Guardtime) <span class="ref-tag">[5]</span>.</li>
+      <li>Automates alerts and maneuver design; currently a ground pilot preparing for in-orbit digital-payload demos.</li>
+    </ul>
 
-  <div class="block">
-    <div class="caption">Table 1. Comparison of Existing Systems vs. Engine 2</div>
-    <table class="simple">
-      <thead>
-        <tr>
-          <th style="width: 19%;">System</th>
-          <th style="width: 23%;">Execution Environment</th>
-          <th style="width: 22%;">Fuel (Δv) Optimization</th>
-          <th style="width: 21%;">3D What-If Validation</th>
-          <th style="width: 15%;">Access &amp; Cost</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><strong>SpaceX Starlink</strong></td>
-          <td>Onboard Proprietary</td>
-          <td>Yes (Internal Fleet)</td>
-          <td>No</td>
-          <td>Closed</td>
-        </tr>
-        <tr>
-          <td><strong>ESA CREAM</strong></td>
-          <td>Ground Pilot</td>
-          <td>Yes</td>
-          <td>Limited</td>
-          <td>Agency-Only</td>
-        </tr>
-        <tr>
-          <td><strong>Kayhan / LeoLabs</strong></td>
-          <td>Enterprise SaaS + Radar</td>
-          <td>Yes</td>
-          <td>Risk Dashboards</td>
-          <td>Paid License</td>
-        </tr>
-        <tr class="highlight">
-          <td>Engine 2 (QuantumOrbit)</td>
-          <td>Browser 60 FPS WebGL + FastAPI</td>
-          <td>Yes (Multi-Axis RTN)</td>
-          <td>Real-Time Dual-Path 3D Sandbox</td>
-          <td>Open Prototype</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+    <h3>Commercial Platforms (Kayhan Space &amp; LeoLabs)</h3>
+    <ul>
+      <li><strong>Kayhan Space (Satcat):</strong> Cuts operator response time by <strong>&gt;95%</strong>; selected for the US TraCSS Pathfinder <span class="ref-tag">[9]</span>.</li>
+      <li><strong>LeoLabs:</strong> Global radar network tracking debris down to <strong>2 cm</strong> with automated Conjunction Data Messages <span class="ref-tag">[10]</span>.</li>
+    </ul>
+
+    <div class="block">
+      <div class="caption">Table 1. Comparison of Existing Systems vs. Engine 2</div>
+      <table class="simple">
+        <thead>
+          <tr>
+            <th style="width: 19%;">System</th>
+            <th style="width: 23%;">Execution Environment</th>
+            <th style="width: 22%;">Fuel (Δv) Optimization</th>
+            <th style="width: 21%;">3D What-If Validation</th>
+            <th style="width: 15%;">Access &amp; Cost</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>SpaceX Starlink</strong></td>
+            <td>Onboard Proprietary</td>
+            <td>Yes (Internal Fleet)</td>
+            <td>No</td>
+            <td>Closed</td>
+          </tr>
+          <tr>
+            <td><strong>ESA CREAM</strong></td>
+            <td>Ground Pilot</td>
+            <td>Yes</td>
+            <td>Limited</td>
+            <td>Agency-Only</td>
+          </tr>
+          <tr>
+            <td><strong>Kayhan / LeoLabs</strong></td>
+            <td>Enterprise SaaS + Radar</td>
+            <td>Yes</td>
+            <td>Risk Dashboards</td>
+            <td>Paid License</td>
+          </tr>
+          <tr class="highlight">
+            <td>Engine 2 (QuantumOrbit)</td>
+            <td>Browser 60 FPS WebGL + FastAPI</td>
+            <td>Yes (Multi-Axis RTN)</td>
+            <td>Real-Time Dual-Path 3D Sandbox</td>
+            <td>Open Prototype</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 
   <!-- SECTION 2 -->
-  <h2>2. Space Agency Activity &amp; Real-World Demand</h2>
+  <section class="section" id="section-2">
+    <h2>2. Space Agency Activity &amp; Real-World Demand</h2>
 
-  <div class="metrics">
-    <div class="metric">
-      <div class="metric-val">1.5M+</div>
-      <div class="metric-lbl">Debris (1–10 cm)</div>
-      <div class="metric-sub">ESA Statistics (Nov 2026) [4]</div>
+    <div class="metrics">
+      <div class="metric">
+        <div class="metric-val">1.5M+</div>
+        <div class="metric-lbl">Debris (1–10 cm)</div>
+        <div class="metric-sub">ESA Statistics (Nov 2026) [4]</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val">207,152</div>
+        <div class="metric-lbl">Starlink Dodges (6 Mo)</div>
+        <div class="metric-sub">Dec 2025–May 2026 [8]</div>
+      </div>
+      <div class="metric green">
+        <div class="metric-val">18 CAMs</div>
+        <div class="metric-lbl">ISRO Dodges (2025)</div>
+        <div class="metric-sub">+80% YoY vs 2024 [1, 2]</div>
+      </div>
+      <div class="metric crimson">
+        <div class="metric-val">&lt; 5.0 km</div>
+        <div class="metric-lbl">Critical Trigger</div>
+        <div class="metric-sub">UC-096 Keep-Out Radius</div>
+      </div>
     </div>
-    <div class="metric">
-      <div class="metric-val">207,152</div>
-      <div class="metric-lbl">Starlink Dodges (6 Mo)</div>
-      <div class="metric-sub">Dec 2025–May 2026 [8]</div>
+
+    <div class="block">
+      <div class="chart-box">
+        <svg viewBox="0 0 660 120" width="100%" height="120" role="img" aria-label="Escalating Collision Avoidance Demand Chart">
+          <text x="10" y="14" font-size="9.5" font-weight="700" fill="#1e293b">ISRO Earth-Orbit CAMs (Annual)</text>
+          <line x1="20" y1="98" x2="295" y2="98" stroke="#1e293b" stroke-width="1" />
+          <rect x="65" y="66" width="44" height="32" fill="#64748b" />
+          <text x="87" y="61" text-anchor="middle" font-size="9" font-weight="700" fill="#1e293b">10</text>
+          <text x="87" y="112" text-anchor="middle" font-size="8" fill="#52525b">2024 (6 LEO, 4 GEO)</text>
+
+          <rect x="180" y="41" width="44" height="57" fill="#15803d" />
+          <text x="202" y="36" text-anchor="middle" font-size="9" font-weight="700" fill="#15803d">18 (+80%)</text>
+          <text x="202" y="112" text-anchor="middle" font-size="8" font-weight="600" fill="#15803d">2025 (14 LEO, 4 GEO)</text>
+
+          <line x1="330" y1="6" x2="330" y2="116" stroke="#e4e4e7" stroke-width="1" />
+
+          <text x="350" y="14" font-size="9.5" font-weight="700" fill="#1e293b">Starlink Maneuvers (6-Month Window)</text>
+          <line x1="360" y1="98" x2="640" y2="98" stroke="#1e293b" stroke-width="1" />
+          <rect x="410" y="58" width="44" height="40" fill="#64748b" />
+          <text x="432" y="53" text-anchor="middle" font-size="9" font-weight="700" fill="#1e293b">144,404</text>
+          <text x="432" y="112" text-anchor="middle" font-size="8" fill="#52525b">Dec 2024–May 2025</text>
+
+          <rect x="530" y="41" width="44" height="57" fill="#c81e1e" />
+          <text x="552" y="36" text-anchor="middle" font-size="9" font-weight="700" fill="#c81e1e">207,152</text>
+          <text x="552" y="112" text-anchor="middle" font-size="8" font-weight="600" fill="#c81e1e">Dec 2025–May 2026</text>
+        </svg>
+      </div>
+      <div class="caption" style="margin-top: 3px;">Figure 1. Rising collision avoidance maneuvers for ISRO (2024 vs. 2025) and SpaceX Starlink (6-month FCC windows).</div>
     </div>
-    <div class="metric green">
-      <div class="metric-val">18 CAMs</div>
-      <div class="metric-lbl">ISRO Dodges (2025)</div>
-      <div class="metric-sub">+80% YoY vs 2024 [1, 2]</div>
-    </div>
-    <div class="metric crimson">
-      <div class="metric-val">&lt; 5.0 km</div>
-      <div class="metric-lbl">Critical Trigger</div>
-      <div class="metric-sub">UC-096 Keep-Out Radius</div>
-    </div>
-  </div>
 
-  <div class="block">
-    <div class="chart-box">
-      <svg viewBox="0 0 660 132" width="100%" height="132" role="img" aria-label="Escalating Collision Avoidance Demand Chart">
-        <text x="10" y="15" font-size="9.5" font-weight="700" fill="#1e293b">ISRO Earth-Orbit CAMs (Annual)</text>
-        <line x1="20" y1="106" x2="295" y2="106" stroke="#1e293b" stroke-width="1" />
-        <rect x="65" y="72" width="44" height="34" fill="#64748b" />
-        <text x="87" y="67" text-anchor="middle" font-size="9" font-weight="700" fill="#1e293b">10</text>
-        <text x="87" y="120" text-anchor="middle" font-size="8" fill="#52525b">2024 (6 LEO, 4 GEO)</text>
-
-        <rect x="180" y="45" width="44" height="61" fill="#15803d" />
-        <text x="202" y="40" text-anchor="middle" font-size="9" font-weight="700" fill="#15803d">18 (+80%)</text>
-        <text x="202" y="120" text-anchor="middle" font-size="8" font-weight="600" fill="#15803d">2025 (14 LEO, 4 GEO)</text>
-
-        <line x1="330" y1="8" x2="330" y2="124" stroke="#e4e4e7" stroke-width="1" />
-
-        <text x="350" y="15" font-size="9.5" font-weight="700" fill="#1e293b">Starlink Maneuvers (6-Month Window)</text>
-        <line x1="360" y1="106" x2="640" y2="106" stroke="#1e293b" stroke-width="1" />
-        <rect x="410" y="64" width="44" height="42" fill="#64748b" />
-        <text x="432" y="59" text-anchor="middle" font-size="9" font-weight="700" fill="#1e293b">144,404</text>
-        <text x="432" y="120" text-anchor="middle" font-size="8" fill="#52525b">Dec 2024–May 2025</text>
-
-        <rect x="530" y="45" width="44" height="61" fill="#c81e1e" />
-        <text x="552" y="40" text-anchor="middle" font-size="9" font-weight="700" fill="#c81e1e">207,152</text>
-        <text x="552" y="120" text-anchor="middle" font-size="8" font-weight="600" fill="#c81e1e">Dec 2025–May 2026</text>
-      </svg>
-    </div>
-    <div class="caption" style="margin-top: 4px;">Figure 1. Rising collision avoidance maneuvers for ISRO (2024 vs. 2025) and SpaceX Starlink (6-month FCC windows).</div>
-  </div>
-
-  <ul>
-    <li><strong>ISRO (ISSAR 2024 &amp; 2025):</strong> Analyzed <strong>&gt;53,000 close-approach alerts</strong> in 2024 (10 Earth-orbit CAMs; PSLV-C60 delayed 2m 15s for COLA) <span class="ref-tag">[2]</span>. In 2025 (record <strong>328 launches</strong>, <strong>4,198</strong> new satellites globally), ISRO executed <strong>18 Earth-orbit CAMs</strong> (+80% YoY) plus 2 Chandrayaan-2 maneuvers, delayed LVM3-M6 by 41s, and merged dodges with routine burns to save fuel <span class="ref-tag">[1]</span>.</li>
-    <li><strong>ESA (2025 &amp; 2026 Reports):</strong> Over <strong>300 launches</strong> and <strong>&gt;4,000 payloads</strong> entered orbit in 2025, tightening Kessler cascade projections from <strong>200 years to 100 years</strong> <span class="ref-tag">[3]</span>. Orbit now holds <strong>~11,300 active payloads</strong>, <strong>1.5M debris (1–10 cm)</strong>, and <strong>230M debris (1 mm–1 cm)</strong> <span class="ref-tag">[4]</span>.</li>
-    <li><strong>NASA CARA:</strong> Protects ~100 missions under NPR 8079.1, but each conjunction requires <strong>7–41 interfaces</strong> and <strong>7–25 data transfers</strong>—showing manual workflows cannot scale <span class="ref-tag">[6]</span>.</li>
-  </ul>
+    <ul>
+      <li><strong>ISRO (ISSAR 2024 &amp; 2025):</strong> Analyzed <strong>&gt;53,000 close-approach alerts</strong> in 2024 (10 Earth-orbit CAMs; PSLV-C60 delayed 2m 15s for COLA) <span class="ref-tag">[2]</span>. In 2025 (record <strong>328 launches</strong>, <strong>4,198</strong> new satellites globally), ISRO executed <strong>18 Earth-orbit CAMs</strong> (+80% YoY) plus 2 Chandrayaan-2 maneuvers, delayed LVM3-M6 by 41s, and merged dodges with routine burns to save fuel <span class="ref-tag">[1]</span>.</li>
+      <li><strong>ESA (2025 &amp; 2026 Reports):</strong> Over <strong>300 launches</strong> and <strong>&gt;4,000 payloads</strong> entered orbit in 2025, tightening Kessler cascade projections from <strong>200 years to 100 years</strong> <span class="ref-tag">[3]</span>. Orbit now holds <strong>~11,300 active payloads</strong>, <strong>1.5M debris (1–10 cm)</strong>, and <strong>230M debris (1 mm–1 cm)</strong> <span class="ref-tag">[4]</span>.</li>
+      <li><strong>NASA CARA:</strong> Protects ~100 missions under NPR 8079.1, but each conjunction requires <strong>7–41 interfaces</strong> and <strong>7–25 data transfers</strong>—showing manual workflows cannot scale <span class="ref-tag">[6]</span>.</li>
+    </ul>
+  </section>
 
   <!-- SECTION 3 -->
-  <h2>3. Why Engine 2 Is Better &amp; Quantum Roadmap</h2>
+  <section class="section" id="section-3">
+    <h2>3. Why Engine 2 Is Better &amp; Quantum Roadmap</h2>
 
-  <h3>Current Prototype Strengths (Classical 60 FPS)</h3>
-  <ul>
-    <li><span class="good">Fast In-Browser Physics:</span> Runs <strong>SGP4</strong>, Two-Body propagation, and <strong>Clohessy–Wiltshire</strong> RTN optimization at 60 FPS in Three.js WebGL with a hardened FastAPI TLE backend.</li>
-    <li><span class="good">Minimum Fuel (Δv):</span> Tests Prograde/Retrograde, Normal, and Radial burns to guarantee <strong>&gt; 5.0 km</strong> clearance with only <strong>~0.5–4.5 m/s</strong> Δv.</li>
-    <li><span class="good">Clear 3D Verification:</span> Displays default vs. avoidance paths, world-space velocity arrows, cold-gas thruster plumes, and one-click <em>Trigger Dodge Now</em> / <em>Simulate Crash</em> demos.</li>
-  </ul>
+    <h3>Current Prototype Strengths (Classical 60 FPS)</h3>
+    <ul>
+      <li><span class="good">Fast In-Browser Physics:</span> Runs <strong>SGP4</strong>, Two-Body propagation, and <strong>Clohessy–Wiltshire</strong> RTN optimization at 60 FPS in Three.js WebGL with a hardened FastAPI TLE backend.</li>
+      <li><span class="good">Minimum Fuel (Δv):</span> Tests Prograde/Retrograde, Normal, and Radial burns to guarantee <strong>&gt; 5.0 km</strong> clearance with only <strong>~0.5–4.5 m/s</strong> Δv.</li>
+      <li><span class="good">Clear 3D Verification:</span> Displays default vs. avoidance paths, world-space velocity arrows, cold-gas thruster plumes, and one-click <em>Trigger Dodge Now</em> / <em>Simulate Crash</em> demos.</li>
+    </ul>
 
-  <h3>Future Scope: Hybrid Quantum Optimization</h3>
-  <p>
-    Engine 2 uses classical physics today for fast single-satellite execution. Scaling to <strong>100+ satellites</strong> simultaneously creates an NP-hard scheduling problem—picking conflict-free burns across a fleet—where quantum optimization helps:
-  </p>
-  <div class="formula">
-    QUBO Objective: &nbsp; H<sub>QUBO</sub> = x<sup>T</sup> Q x &nbsp; (minimizing total fuel + secondary-collision penalties)
-  </div>
-  <ul>
-    <li><strong>QAOA Constellation Scheduling:</strong> Gate-model QAOA solves QUBO / Maximum Weight Independent Set (MWIS) fleet scheduling with classical warm-starts <span class="ref-tag">[12, 13]</span>.</li>
-    <li><strong>Quantum Annealing for Debris Missions:</strong> Encodes multi-target debris planning into <strong>6,478 binary variables</strong>, solved in ~25 seconds of QPU time <span class="ref-tag">[11]</span>.</li>
-  </ul>
-
-  <div class="block">
-    <div class="chart-box">
-      <svg viewBox="0 0 660 158" width="100%" height="158" role="img" aria-label="Two-stage hybrid architecture">
-        <defs>
-          <marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#15803d" />
-          </marker>
-          <marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b" />
-          </marker>
-        </defs>
-
-        <!-- Stage 1 -->
-        <rect x="2" y="2" width="656" height="68" fill="#f0fdf4" stroke="#86efac" />
-        <text x="10" y="16" font-size="8" font-weight="700" fill="#15803d">STAGE 1 · CURRENT REAL-TIME LAYER (CLASSICAL, 60 FPS)</text>
-
-        <rect x="10" y="24" width="108" height="36" fill="#ffffff" stroke="#cbd5e1" />
-        <text x="64" y="40" text-anchor="middle" font-size="8" font-weight="700" fill="#1e293b">TLE Feed</text>
-        <text x="64" y="51" text-anchor="middle" font-size="7" fill="#52525b">FastAPI</text>
-        <line x1="118" y1="42" x2="136" y2="42" stroke="#15803d" stroke-width="1.2" marker-end="url(#a1)" />
-
-        <rect x="138" y="24" width="110" height="36" fill="#ffffff" stroke="#cbd5e1" />
-        <text x="193" y="40" text-anchor="middle" font-size="8" font-weight="700" fill="#1e293b">SGP4 Orbit</text>
-        <text x="193" y="51" text-anchor="middle" font-size="7" fill="#52525b">Propagation</text>
-        <line x1="248" y1="42" x2="266" y2="42" stroke="#15803d" stroke-width="1.2" marker-end="url(#a1)" />
-
-        <rect x="268" y="24" width="116" height="36" fill="#fef2f2" stroke="#fca5a5" />
-        <text x="326" y="40" text-anchor="middle" font-size="8" font-weight="700" fill="#c81e1e">Risk Screening</text>
-        <text x="326" y="51" text-anchor="middle" font-size="7" fill="#c81e1e">&lt; 5.0 km Trigger</text>
-        <line x1="384" y1="42" x2="402" y2="42" stroke="#15803d" stroke-width="1.2" marker-end="url(#a1)" />
-
-        <rect x="404" y="24" width="120" height="36" fill="#ffffff" stroke="#22c55e" />
-        <text x="464" y="40" text-anchor="middle" font-size="8" font-weight="700" fill="#15803d">RTN Min-Δv</text>
-        <text x="464" y="51" text-anchor="middle" font-size="7" fill="#52525b">Clohessy–Wiltshire</text>
-        <line x1="524" y1="42" x2="542" y2="42" stroke="#15803d" stroke-width="1.2" marker-end="url(#a1)" />
-
-        <rect x="544" y="24" width="104" height="36" fill="#1e293b" />
-        <text x="596" y="40" text-anchor="middle" font-size="8" font-weight="700" fill="#ffffff">3D WebGL</text>
-        <text x="596" y="51" text-anchor="middle" font-size="7" fill="#cbd5e1">Plume + Paths</text>
-
-        <line x1="330" y1="70" x2="330" y2="85" stroke="#1e293b" stroke-width="1.1" stroke-dasharray="3,2" marker-end="url(#a2)" />
-
-        <!-- Stage 2 -->
-        <rect x="2" y="87" width="656" height="68" fill="#f8fafc" stroke="#cbd5e1" />
-        <text x="10" y="101" font-size="8" font-weight="700" fill="#1e293b">STAGE 2 · CONSTELLATION SCALE-UP LAYER (HYBRID QUANTUM, FUTURE)</text>
-
-        <rect x="10" y="109" width="144" height="36" fill="#ffffff" stroke="#cbd5e1" />
-        <text x="82" y="125" text-anchor="middle" font-size="8" font-weight="700" fill="#1e293b">100+ Sat Conjunctions</text>
-        <text x="82" y="136" text-anchor="middle" font-size="7" fill="#52525b">Fleet Graph</text>
-        <line x1="154" y1="127" x2="174" y2="127" stroke="#1e293b" stroke-width="1.2" marker-end="url(#a2)" />
-
-        <rect x="176" y="109" width="150" height="36" fill="#ffffff" stroke="#cbd5e1" />
-        <text x="251" y="125" text-anchor="middle" font-size="8" font-weight="700" fill="#1e293b">QUBO Encoder</text>
-        <text x="251" y="136" text-anchor="middle" font-size="7" fill="#52525b">Fuel + Collision Penalties</text>
-        <line x1="326" y1="127" x2="346" y2="127" stroke="#1e293b" stroke-width="1.2" marker-end="url(#a2)" />
-
-        <rect x="348" y="109" width="142" height="36" fill="#1e293b" />
-        <text x="419" y="125" text-anchor="middle" font-size="8" font-weight="700" fill="#22c55e">QAOA / Annealer</text>
-        <text x="419" y="136" text-anchor="middle" font-size="7" fill="#e2e8f0">Hybrid Quantum Solver</text>
-        <line x1="490" y1="127" x2="510" y2="127" stroke="#1e293b" stroke-width="1.2" marker-end="url(#a2)" />
-
-        <rect x="512" y="109" width="136" height="36" fill="#f0fdf4" stroke="#22c55e" />
-        <text x="580" y="125" text-anchor="middle" font-size="8" font-weight="700" fill="#15803d">Coordinated Plan</text>
-        <text x="580" y="136" text-anchor="middle" font-size="7" fill="#52525b">Conflict-Free Burns</text>
-      </svg>
+    <h3>Future Scope: Hybrid Quantum Optimization</h3>
+    <p>
+      Engine 2 uses classical physics today for fast single-satellite execution. Scaling to <strong>100+ satellites</strong> simultaneously creates an NP-hard scheduling problem—picking conflict-free burns across a fleet—where quantum optimization helps:
+    </p>
+    <div class="formula">
+      QUBO Objective: &nbsp; H<sub>QUBO</sub> = x<sup>T</sup>Qx &nbsp; (minimizing total fuel + secondary-collision penalties)
     </div>
-    <div class="caption" style="margin-top: 4px;">Figure 2. Two-stage hybrid pipeline: real-time classical avoidance (Stage 1) and future quantum fleet coordination (Stage 2).</div>
-  </div>
+    <ul>
+      <li><strong>QAOA Constellation Scheduling:</strong> Gate-model QAOA solves QUBO / Maximum Weight Independent Set (MWIS) fleet scheduling with classical warm-starts <span class="ref-tag">[12, 13]</span>.</li>
+      <li><strong>Quantum Annealing for Debris Missions:</strong> Encodes multi-target debris planning into <strong>6,478 binary variables</strong>, solved in ~25 seconds of QPU time <span class="ref-tag">[11]</span>.</li>
+    </ul>
+
+    <div class="block">
+      <div class="chart-box">
+        <svg viewBox="0 0 660 150" width="100%" height="150" role="img" aria-label="Two-stage hybrid architecture">
+          <defs>
+            <marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#15803d" />
+            </marker>
+            <marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b" />
+            </marker>
+          </defs>
+
+          <!-- Stage 1 -->
+          <rect x="2" y="2" width="656" height="64" fill="#f0fdf4" stroke="#86efac" />
+          <text x="10" y="16" font-size="8" font-weight="700" fill="#15803d">STAGE 1 · CURRENT REAL-TIME LAYER (CLASSICAL, 60 FPS)</text>
+
+          <rect x="10" y="24" width="108" height="32" fill="#ffffff" stroke="#cbd5e1" />
+          <text x="64" y="38" text-anchor="middle" font-size="8" font-weight="700" fill="#1e293b">TLE Feed</text>
+          <text x="64" y="49" text-anchor="middle" font-size="7" fill="#52525b">FastAPI</text>
+          <line x1="118" y1="40" x2="136" y2="40" stroke="#15803d" stroke-width="1.2" marker-end="url(#a1)" />
+
+          <rect x="138" y="24" width="110" height="32" fill="#ffffff" stroke="#cbd5e1" />
+          <text x="193" y="38" text-anchor="middle" font-size="8" font-weight="700" fill="#1e293b">SGP4 Orbit</text>
+          <text x="193" y="49" text-anchor="middle" font-size="7" fill="#52525b">Propagation</text>
+          <line x1="248" y1="40" x2="266" y2="40" stroke="#15803d" stroke-width="1.2" marker-end="url(#a1)" />
+
+          <rect x="268" y="24" width="116" height="32" fill="#fef2f2" stroke="#fca5a5" />
+          <text x="326" y="38" text-anchor="middle" font-size="8" font-weight="700" fill="#c81e1e">Risk Screening</text>
+          <text x="326" y="49" text-anchor="middle" font-size="7" fill="#c81e1e">&lt; 5.0 km Trigger</text>
+          <line x1="384" y1="40" x2="402" y2="40" stroke="#15803d" stroke-width="1.2" marker-end="url(#a1)" />
+
+          <rect x="404" y="24" width="120" height="32" fill="#ffffff" stroke="#22c55e" />
+          <text x="464" y="38" text-anchor="middle" font-size="8" font-weight="700" fill="#15803d">RTN Min-Δv</text>
+          <text x="464" y="49" text-anchor="middle" font-size="7" fill="#52525b">Clohessy–Wiltshire</text>
+          <line x1="524" y1="40" x2="542" y2="40" stroke="#15803d" stroke-width="1.2" marker-end="url(#a1)" />
+
+          <rect x="544" y="24" width="104" height="32" fill="#1e293b" />
+          <text x="596" y="38" text-anchor="middle" font-size="8" font-weight="700" fill="#ffffff">3D WebGL</text>
+          <text x="596" y="49" text-anchor="middle" font-size="7" fill="#cbd5e1">Plume + Paths</text>
+
+          <line x1="330" y1="66" x2="330" y2="81" stroke="#1e293b" stroke-width="1.1" stroke-dasharray="3,2" marker-end="url(#a2)" />
+
+          <!-- Stage 2 -->
+          <rect x="2" y="83" width="656" height="64" fill="#f8fafc" stroke="#cbd5e1" />
+          <text x="10" y="97" font-size="8" font-weight="700" fill="#1e293b">STAGE 2 · CONSTELLATION SCALE-UP LAYER (HYBRID QUANTUM, FUTURE)</text>
+
+          <rect x="10" y="105" width="144" height="32" fill="#ffffff" stroke="#cbd5e1" />
+          <text x="82" y="119" text-anchor="middle" font-size="8" font-weight="700" fill="#1e293b">100+ Sat Conjunctions</text>
+          <text x="82" y="130" text-anchor="middle" font-size="7" fill="#52525b">Fleet Graph</text>
+          <line x1="154" y1="121" x2="174" y2="121" stroke="#1e293b" stroke-width="1.2" marker-end="url(#a2)" />
+
+          <rect x="176" y="105" width="150" height="32" fill="#ffffff" stroke="#cbd5e1" />
+          <text x="251" y="119" text-anchor="middle" font-size="8" font-weight="700" fill="#1e293b">QUBO Encoder</text>
+          <text x="251" y="130" text-anchor="middle" font-size="7" fill="#52525b">Fuel + Collision Penalties</text>
+          <line x1="326" y1="121" x2="346" y2="121" stroke="#1e293b" stroke-width="1.2" marker-end="url(#a2)" />
+
+          <rect x="348" y="105" width="142" height="32" fill="#1e293b" />
+          <text x="419" y="119" text-anchor="middle" font-size="8" font-weight="700" fill="#22c55e">QAOA / Annealer</text>
+          <text x="419" y="130" text-anchor="middle" font-size="7" fill="#e2e8f0">Hybrid Quantum Solver</text>
+          <line x1="490" y1="121" x2="510" y2="121" stroke="#1e293b" stroke-width="1.2" marker-end="url(#a2)" />
+
+          <rect x="512" y="105" width="136" height="32" fill="#f0fdf4" stroke="#22c55e" />
+          <text x="580" y="119" text-anchor="middle" font-size="8" font-weight="700" fill="#15803d">Coordinated Plan</text>
+          <text x="580" y="130" text-anchor="middle" font-size="7" fill="#52525b">Conflict-Free Burns</text>
+        </svg>
+      </div>
+      <div class="caption" style="margin-top: 3px;">Figure 2. Two-stage hybrid pipeline: real-time classical avoidance (Stage 1) and future quantum fleet coordination (Stage 2).</div>
+    </div>
+  </section>
 
   <!-- SECTION 4 -->
-  <h2>4. Verified References</h2>
-  <ol class="refs">
-    <li>ISRO, <em>Indian Space Situational Awareness Report (ISSAR) for 2025</em>, April 2026 — <a href="https://www.isro.gov.in/Indian_Space_Situational_Awareness_Report_2025.html">https://www.isro.gov.in/Indian_Space_Situational_Awareness_Report_2025.html</a></li>
-    <li>ISRO, <em>Indian Space Situational Assessment Report (ISSAR) for 2024</em>, May 2025 — <a href="https://www.isro.gov.in/ISSAR_2024.html">https://www.isro.gov.in/ISSAR_2024.html</a></li>
-    <li>ESA, <em>ESA Space Environment Report 2026</em>, September 2026 — <a href="https://www.esa.int/articles/esa-space-environment-report-2026">https://www.esa.int/articles/esa-space-environment-report-2026</a></li>
-    <li>ESA Space Debris Office, <em>Space Environment Statistics</em>, updated November 2026 — <a href="https://sdup.esoc.esa.int/discosweb/statistics/">https://sdup.esoc.esa.int/discosweb/statistics/</a></li>
-    <li>ESA, <em>CREAM: Avoiding Collisions in Space Through Automation</em>, August 2025 — <a href="https://www.esa.int/articles/cream-avoiding-collisions-in-space-through-automation">https://www.esa.int/articles/cream-avoiding-collisions-in-space-through-automation</a></li>
-    <li>NASA, <em>Conjunction Assessment Risk Analysis (CARA)</em> — <a href="https://www.nasa.gov/conjunction-assessment/">https://www.nasa.gov/conjunction-assessment/</a> and <a href="https://etd.gsfc.nasa.gov/capabilities/capabilities-listing/conjunction-assessment-risk-analysis-cara/">https://etd.gsfc.nasa.gov/capabilities/capabilities-listing/conjunction-assessment-risk-analysis-cara/</a></li>
-    <li>AIAA <em>Aerospace America</em>, <em>Heavy Traffic Ahead</em>, October 2025 — <a href="https://aerospaceamerica.aiaa.org/features/heavy-traffic-ahead/">https://aerospaceamerica.aiaa.org/features/heavy-traffic-ahead/</a></li>
-    <li><em>Space.com</em>, <em>Starlink FCC Collision Avoidance Report Analysis</em>, July 2026 — <a href="https://www.space.com/space-exploration/satellites/every-spacex-starlink-satellite-has-to-dodge-a-collision-almost-weekly-and-experts-fear-the-worst">https://www.space.com/space-exploration/satellites/every-spacex-starlink-satellite-has-to-dodge-a-collision-almost-weekly-and-experts-fear-the-worst</a></li>
-    <li>Kayhan Space, <em>Autonomous Spaceflight Safety (Satcat)</em> — <a href="https://kayhan.space/">https://kayhan.space/</a></li>
-    <li>LeoLabs, <em>Collision Avoidance Capabilities</em> — <a href="https://www.leolabs.space/wp-content/uploads/2020/05/LeoLabs-Collision-Avoidance-Slick-Sheet-FINAL.pdf">https://www.leolabs.space/wp-content/uploads/2020/05/LeoLabs-Collision-Avoidance-Slick-Sheet-FINAL.pdf</a></li>
-    <li>T. Swain, <em>Optimisation of Active Space Debris Removal Missions With Multiple Targets Using Quantum Annealing</em>, arXiv:2311.01852 — <a href="https://arxiv.org/abs/2311.01852">https://arxiv.org/abs/2311.01852</a></li>
-    <li><em>Toward Quantum-Optimized Flow Scheduling in Multi-Beam Satellite Constellations</em>, arXiv:2603.00701v1, February 2026 — <a href="https://arxiv.org/html/2603.00701v1">https://arxiv.org/html/2603.00701v1</a></li>
-    <li><em>Quantum Scheduling for Millimeter-Wave Observation Satellite Constellation</em>, arXiv:2108.00626v1 — <a href="https://arxiv.org/html/2108.00626v1">https://arxiv.org/html/2108.00626v1</a></li>
-  </ol>
+  <section class="section" id="section-4">
+    <h2>4. Verified References</h2>
+    <ol class="refs">
+      <li>ISRO, <em>Indian Space Situational Awareness Report (ISSAR) for 2025</em>, April 2026 — <a href="https://www.isro.gov.in/Indian_Space_Situational_Awareness_Report_2025.html">https://www.isro.gov.in/Indian_Space_Situational_Awareness_Report_2025.html</a></li>
+      <li>ISRO, <em>Indian Space Situational Assessment Report (ISSAR) for 2024</em>, May 2025 — <a href="https://www.isro.gov.in/ISSAR_2024.html">https://www.isro.gov.in/ISSAR_2024.html</a></li>
+      <li>ESA, <em>ESA Space Environment Report 2026</em>, September 2026 — <a href="https://www.esa.int/articles/esa-space-environment-report-2026">https://www.esa.int/articles/esa-space-environment-report-2026</a></li>
+      <li>ESA Space Debris Office, <em>Space Environment Statistics</em>, updated November 2026 — <a href="https://sdup.esoc.esa.int/discosweb/statistics/">https://sdup.esoc.esa.int/discosweb/statistics/</a></li>
+      <li>ESA, <em>CREAM: Avoiding Collisions in Space Through Automation</em>, August 2025 — <a href="https://www.esa.int/articles/cream-avoiding-collisions-in-space-through-automation">https://www.esa.int/articles/cream-avoiding-collisions-in-space-through-automation</a></li>
+      <li>NASA, <em>Conjunction Assessment Risk Analysis (CARA)</em> — <a href="https://www.nasa.gov/conjunction-assessment/">https://www.nasa.gov/conjunction-assessment/</a> and <a href="https://etd.gsfc.nasa.gov/capabilities/capabilities-listing/conjunction-assessment-risk-analysis-cara/">https://etd.gsfc.nasa.gov/capabilities/capabilities-listing/conjunction-assessment-risk-analysis-cara/</a></li>
+      <li>AIAA <em>Aerospace America</em>, <em>Heavy Traffic Ahead</em>, October 2025 — <a href="https://aerospaceamerica.aiaa.org/features/heavy-traffic-ahead/">https://aerospaceamerica.aiaa.org/features/heavy-traffic-ahead/</a></li>
+      <li><em>Space.com</em>, <em>Starlink FCC Collision Avoidance Report Analysis</em>, July 2026 — <a href="https://www.space.com/space-exploration/satellites/every-spacex-starlink-satellite-has-to-dodge-a-collision-almost-weekly-and-experts-fear-the-worst">https://www.space.com/space-exploration/satellites/every-spacex-starlink-satellite-has-to-dodge-a-collision-almost-weekly-and-experts-fear-the-worst</a></li>
+      <li>Kayhan Space, <em>Autonomous Spaceflight Safety (Satcat)</em> — <a href="https://kayhan.space/">https://kayhan.space/</a></li>
+      <li>LeoLabs, <em>Collision Avoidance Capabilities</em> — <a href="https://www.leolabs.space/wp-content/uploads/2020/05/LeoLabs-Collision-Avoidance-Slick-Sheet-FINAL.pdf">https://www.leolabs.space/wp-content/uploads/2020/05/LeoLabs-Collision-Avoidance-Slick-Sheet-FINAL.pdf</a></li>
+      <li>T. Swain, <em>Optimisation of Active Space Debris Removal Missions With Multiple Targets Using Quantum Annealing</em>, arXiv:2311.01852 — <a href="https://arxiv.org/abs/2311.01852">https://arxiv.org/abs/2311.01852</a></li>
+      <li><em>Toward Quantum-Optimized Flow Scheduling in Multi-Beam Satellite Constellations</em>, arXiv:2603.00701v1, February 2026 — <a href="https://arxiv.org/html/2603.00701v1">https://arxiv.org/html/2603.00701v1</a></li>
+      <li><em>Quantum Scheduling for Millimeter-Wave Observation Satellite Constellation</em>, arXiv:2108.00626v1 — <a href="https://arxiv.org/html/2108.00626v1">https://arxiv.org/html/2108.00626v1</a></li>
+    </ol>
+  </section>
 
 </body>
 </html>
